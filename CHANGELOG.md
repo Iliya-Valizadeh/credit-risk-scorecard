@@ -12,6 +12,14 @@ git tag.
   [baseline](docs/glossary.md#baseline), with points scaling, a saved points table, a
   train-versus-test [PSI](docs/glossary.md#psi) check and a comparison with LightGBM on
   the same split (2026-11-16).
+- `weighting_check.py`: both models retrained without class weighting, compared with the
+  weighted ones on the same split. The weighting did not help the ranking (2026-12-08).
+- `split_check.py`: the pipeline repeated on five random splits, to show how far the
+  results move (2026-12-08).
+- 95% [bootstrap](docs/glossary.md#bootstrap) intervals on the gender and age group
+  results, the gaps between groups and the [ROC-AUC](docs/glossary.md#roc-auc) cost of
+  dropping `CODE_GENDER` (2026-12-08).
+- `make eval-extra`, which runs the two new checks (2026-12-08).
 
 ### Changed
 
@@ -19,6 +27,8 @@ git tag.
   (2026-11-16).
 - Added tests for the modules that had none, and raised the coverage floor to 99%
   (2026-11-16).
+- The model card's [ROC-AUC](docs/glossary.md#roc-auc) monitoring rule now says to investigate a dip below 0.762
+  before retraining, because one of five random splits fell below it (2026-12-08).
 
 ## [1.0.0] - 2026-09-26
 

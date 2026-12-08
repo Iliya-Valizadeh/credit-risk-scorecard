@@ -40,7 +40,8 @@ numbers.
 The chart shows the raw score badly overstating risk, and the isotonic-calibrated PD
 tracking the true default rate. The ranking did not need this step, but the
 probabilities did. The class weighting used in training caused that, so this step mostly undoes
-a side effect of a choice made in this project.
+a side effect of a choice made in this project. Training without the weighting shows how
+much of the step that was: see [Without class weighting](#without-class-weighting).
 
 ### Ranking
 
@@ -59,6 +60,29 @@ With `CODE_GENDER` as an input, LightGBM's ROC-AUC was 0.770, against 0.769 with
 README reported 0.736 and 0.734 from a 17,000-row sample. <!-- not-a-claim -->
 The code that drew that sample was never committed, so those numbers can't be checked
 again.
+
+### Other random splits
+
+The intervals above come from resampling the rows of one test part.
+`python -m credit_risk_scorecard.split_check` repeats the whole pipeline on five random
+splits: the headline run (seed 42) and seeds 1 to 4. The split seed and the LightGBM
+seed change together ([reports/split_check.md](reports/split_check.md)).
+
+| Seed | Logistic ROC-AUC | LightGBM ROC-AUC | Gap | LightGBM isotonic [ECE](docs/glossary.md#ece) |
+|---|---|---|---|---|
+| 42 | 0.752 | 0.769 | 0.016 | 0.0027 |
+| 1 | 0.749 | 0.766 | 0.017 | 0.0018 |
+| 2 | 0.746 | 0.766 | 0.020 | 0.0033 |
+| 3 | 0.750 | 0.770 | 0.020 | 0.0030 |
+| 4 | 0.740 | 0.760 | 0.020 | 0.0024 |
+
+The gaps are computed before rounding. LightGBM's ROC-AUC ranges from 0.760 to 0.770
+over the five splits (mean 0.766, standard deviation 0.004). The headline interval,
+0.762 to 0.775, misses the low end: seed 4 falls below it. So resampling the test rows
+understates how far a new split can move the result. LightGBM still ranks better on all
+five, by 0.016 to 0.020 of ROC-AUC. The decline-rate recall stays between 0.524 and
+0.541. Five splits is a small number, and all of them share the same applicants, so this
+is not a test of new data.
 
 ### Binned scorecard baseline
 
@@ -127,6 +151,33 @@ split is large (61,502 rows). The git history can't confirm that: the choice and
 first test scoring of calibration came in the same commit
 ([ADR 0003](docs/decisions/0003-held-out-calibration-with-isotonic-regression.md)).
 
+### Without class weighting
+
+Every model above is class-weighted. `python -m credit_risk_scorecard.weighting_check`
+trains the same two models on the same split with no weighting and changes nothing
+else, so they are not retuned
+([reports/weighting_check.md](reports/weighting_check.md)).
+
+| LightGBM on test | ROC-AUC | PR-AUC | Mean PD | Brier | ECE |
+|---|---|---|---|---|---|
+| Weighted, raw | 0.769 | 0.254 | 0.395 | 0.1851 | 0.3145 |
+| Unweighted, raw | 0.769 | 0.255 | 0.080 | 0.0672 | 0.0052 |
+| Weighted, isotonic | 0.768 | 0.244 | 0.080 | 0.0673 | 0.0027 |
+| Unweighted, isotonic | 0.768 | 0.244 | 0.080 | 0.0673 | 0.0030 |
+
+The weighting did not help the ranking. The paired ROC-AUC difference (weighted minus
+unweighted) is -0.0001 for LightGBM (95% interval -0.0014 to +0.0012) and -0.0001 for
+logistic regression (-0.0007 to +0.0005). Both intervals include zero. Logistic
+regression's PR-AUC is lower with weighting (-0.0019, interval -0.0030 to -0.0006).
+Without weighting, the raw scores are already close to the true rates, with no
+calibration step. At the 20% [decline rate](docs/glossary.md#decline-rate), the unweighted model declines 0.197 of
+applicants and catches 0.530 of defaulters, against 0.195 and 0.532 for the weighted
+one.
+
+So the weighting was not needed, and it is the reason the calibration step was. The
+headline models keep it because dropping it would change every number above. This is
+one split, and the intervals cover test-row noise only.
+
 ### Operating point
 
 | Raw-score threshold | Precision | Recall | Share declined |
@@ -178,10 +229,20 @@ with and without it on the same split and compares the decisions at each model's
 | Without gender | 0.769 | Men | 0.752 | 0.583 | 0.209 |
 
 Dropping the column cost 0.002 of ROC-AUC (0.7703 to 0.7687) and narrowed the gaps. <!-- not-a-claim -->
-These come from one split with no interval, and a change that small may be noise.
-Men were approved 12.2 points less often than women; now it is 7.9 points. <!-- not-a-claim -->
-Among applicants who had no payment difficulties, men were declined 10.8 points more <!-- not-a-claim -->
-often than women; now it is 6.6. <!-- not-a-claim -->
+The paired 95% interval on that cost is 0.0003 to 0.0028. It is small, but it does not
+include zero on this test part. The gaps between men and women have intervals too, from
+1,000 resamples of the test rows with each threshold held fixed. They cover sampling
+noise on this split, not a new split or a new fit.
+
+| Gap, men minus women | Approval rate | Defaulters declined (recall) | Non-defaulters declined (false-positive rate) |
+|---|---|---|---|
+| With gender | -0.122 (-0.129 to -0.115) | +0.142 (+0.115 to +0.171) | +0.108 (+0.100 to +0.114) |
+| Without gender | -0.079 (-0.086 to -0.073) | +0.091 (+0.063 to +0.121) | +0.066 (+0.058 to +0.072) |
+
+The intervals for the two models do not overlap on approval rate or on the
+false-positive rate, so dropping the column did narrow those two gaps. On recall they
+overlap, so the narrowing there is not shown. Men were still approved less often and
+declined more often by mistake than women, and no interval comes near zero.
 
 A gap remains, and part of it comes through other inputs. From the model's remaining
 inputs, a logistic regression can tell men from women with ROC-AUC 0.876. Three inputs
@@ -208,8 +269,9 @@ At the same threshold, without gender:
 | 60+ | 7,086 | 0.048 | 0.047 | 0.946 | 0.202 | 0.047 |
 
 Age enters the model directly through `DAYS_BIRTH`. Applicants aged 20 to 29 <!-- not-a-claim -->
-who had no payment difficulties are declined 30.7% of the time, against 4.7% for those
-over 60.
+who had no payment difficulties are declined 30.7% of the time (95% interval 29.8% to
+31.9%), against 4.7% (4.2% to 5.2%) for those over 60. The gap between those two bands
+is 0.261 (0.250 to 0.273), so it is not noise on this split.
 In every age band, the mean calibrated PD is close to the observed default rate (see
 the table). Age is also a prohibited ground of
 discrimination under the Canadian Human Rights Act. I've left `DAYS_BIRTH` in and
@@ -283,7 +345,7 @@ Also worth knowing: there are no SQL features built yet (`sql/features.sql` hold
 commented example, and the bureau and previous-application tables aren't used).
 Earlier versions of this README said there was a SQL feature pipeline. There isn't
 one yet. Missing values are imputed without a flag saying they were missing, which
-credit data often needs. The full ranked list of 16 weaknesses, including the smaller ones, is in <!-- not-a-claim -->
+credit data often needs. The full ranked list of 18 weaknesses, including the smaller ones, is in <!-- not-a-claim -->
 [docs/whats_weak.md](docs/whats_weak.md). The model shouldn't be used for pricing,
 collections or any real lending decision; see [MODEL_CARD.md](MODEL_CARD.md) and
 [reports/model_risk_writeup.md](reports/model_risk_writeup.md).
