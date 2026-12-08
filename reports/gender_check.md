@@ -46,3 +46,40 @@ The 10 inputs most correlated with gender, whatever their importance:
 | `ORGANIZATION_TYPE_XNA` | -0.158 | 178 |
 | `NAME_INCOME_TYPE_Pensioner` | -0.158 | 95 |
 | `DAYS_BIRTH` | +0.149 | 9 |
+
+## 95% intervals (1,000 bootstrap resamples of the test rows)
+
+Each threshold is held fixed, so these intervals show sampling noise on this split only. They do not cover a new split or a new model fit.
+
+ROC-AUC with CODE_GENDER minus without: +0.0015 (+0.0003 to +0.0028).
+
+### Women and men
+
+| Model | Group | Approval rate | TPR | FPR |
+|---|---|---|---|---|
+| With gender | F | 0.845 (0.842 to 0.849) | 0.475 (0.455 to 0.493) | 0.131 (0.128 to 0.134) |
+| With gender | M | 0.723 (0.717 to 0.729) | 0.617 (0.597 to 0.639) | 0.239 (0.232 to 0.244) |
+| Without gender | F | 0.832 (0.828 to 0.836) | 0.492 (0.473 to 0.510) | 0.144 (0.140 to 0.147) |
+| Without gender | M | 0.752 (0.747 to 0.758) | 0.583 (0.562 to 0.604) | 0.209 (0.204 to 0.215) |
+
+Gap, men minus women:
+
+| Model | Approval rate | TPR | FPR |
+|---|---|---|---|
+| With gender | -0.122 (-0.129 to -0.115) | +0.142 (+0.115 to +0.171) | +0.108 (+0.100 to +0.114) |
+| Without gender | -0.079 (-0.086 to -0.073) | +0.091 (+0.063 to +0.121) | +0.066 (+0.058 to +0.072) |
+
+### Age bands (model without gender)
+
+| Age | Approval rate | TPR | FPR |
+|---|---|---|---|
+| 20-29 | 0.650 (0.639 to 0.660) | 0.679 (0.651 to 0.708) | 0.307 (0.298 to 0.319) |
+| 30-44 | 0.774 (0.768 to 0.780) | 0.578 (0.557 to 0.597) | 0.191 (0.186 to 0.197) |
+| 45-59 | 0.860 (0.855 to 0.865) | 0.429 (0.403 to 0.455) | 0.120 (0.115 to 0.124) |
+| 60+ | 0.946 (0.941 to 0.951) | 0.202 (0.161 to 0.243) | 0.047 (0.042 to 0.052) |
+
+Gap, 20-29 minus 60+:
+
+| Approval rate | TPR | FPR |
+|---|---|---|
+| -0.296 (-0.308 to -0.285) | +0.476 (+0.426 to +0.526) | +0.261 (+0.250 to +0.273) |
