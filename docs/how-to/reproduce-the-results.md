@@ -29,6 +29,14 @@ uv run python -m credit_risk_scorecard.logreg_check    # slower; it fits the old
 Running `make eval` twice gives identical numbers, because every random step in the
 code uses the same fixed seed.
 
+Two more checks are kept out of `make eval` because they take about 25 minutes <!-- not-a-claim -->
+together. `make eval-extra` runs them:
+
+```bash
+uv run python -m credit_risk_scorecard.weighting_check   # both models with and without class weighting
+uv run python -m credit_risk_scorecard.split_check       # five random splits
+```
+
 ## 3. Check the numbers didn't move
 
 ```bash

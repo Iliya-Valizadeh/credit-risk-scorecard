@@ -10,7 +10,7 @@ DOCS := README.md CLAIMS.md CHANGELOG.md $(wildcard MODEL_CARD.md DATASHEET.md) 
 	docs/eval_plan.md docs/whats_weak.md docs/glossary.md docs/ml_test_score.md \
 	docs/tutorial.md docs/reference.md docs/explanation.md docs/how-to docs/decisions
 
-.PHONY: setup lint test eval demo check-docs all
+.PHONY: setup lint test eval eval-extra demo check-docs all
 
 setup:
 	uv sync
@@ -35,6 +35,17 @@ eval:
 	$(RUN) python -m $(PKG).model
 	$(RUN) python -m $(PKG).gender_check
 	$(RUN) python -m $(PKG).logreg_check
+
+# Two more checks on the same data, kept apart from `eval` because together they take
+# about 25 minutes: the model with and without class weighting, and the results on five
+# random splits. Each writes its own report under reports/.
+eval-extra:
+	@if [ ! -f "$(DATA)" ]; then \
+		echo "Missing $(DATA). See data/README.md for how to download it."; \
+		exit 1; \
+	fi
+	$(RUN) python -m $(PKG).weighting_check
+	$(RUN) python -m $(PKG).split_check
 
 demo:
 	$(RUN) python -m $(PKG).demo
