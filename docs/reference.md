@@ -10,6 +10,7 @@ Facts to look up: make targets, scripts, files and settings.
 | `make lint` | Runs ruff and mypy |
 | `make test` | Runs pytest with a coverage report for `src/` |
 | `make eval` | Runs `model`, then `gender_check`, then `logreg_check`; needs the Kaggle data |
+| `make eval-extra` | Runs `weighting_check`, then `split_check` (about 25 minutes); needs the Kaggle data | <!-- not-a-claim -->
 | `make demo` | Runs the real pipeline on synthetic applicants, with no download or key needed |
 | `make check-docs` | Runs the claims, readability, writing style, link and README checks |
 | `make all` | Runs every step above, in order |
@@ -23,9 +24,11 @@ Facts to look up: make targets, scripts, files and settings.
 | `calibrate.py` | (imported, not run directly) | Fits [Platt scaling](glossary.md#platt-scaling) and [isotonic regression](glossary.md#isotonic-regression) on the [calibration](glossary.md#calibration) split |
 | `evaluate.py` | (imported, not run directly) | [ROC-AUC](glossary.md#roc-auc), [PR-AUC](glossary.md#pr-auc), the [bootstrap](glossary.md#bootstrap) confidence intervals, the threshold table, the [Brier score](glossary.md#brier-score) and [ECE](glossary.md#ece) |
 | `expected_loss.py` | (imported, not run directly) | The illustrative expected-loss table: PD times [LGD](glossary.md#lgd) times exposure |
-| `fairness.py` | (imported, not run directly) | Approval rate, recall and false-positive rate by group, at a given threshold |
+| `fairness.py` | (imported, not run directly) | Approval rate, recall and false-positive rate by group, at a given threshold, with bootstrap intervals on request |
 | `gender_check.py` | `python -m credit_risk_scorecard.gender_check` | Trains the model with and without `CODE_GENDER` and compares the decisions; writes `reports/gender_check.md` and `.json` |
 | `logreg_check.py` | `python -m credit_risk_scorecard.logreg_check` | Compares the logistic regression's convergence before and after centring; writes `reports/logreg_convergence.md` |
+| `weighting_check.py` | `python -m credit_risk_scorecard.weighting_check` | Trains both models with and without class weighting and compares ranking, raw PDs and decisions; writes `reports/weighting_check.md` and `.json` |
+| `split_check.py` | `python -m credit_risk_scorecard.split_check` | Repeats the pipeline on five random splits and reports the spread; writes `reports/split_check.md` and `.json` |
 | `explain.py` | (imported, not run directly) | [SHAP](glossary.md#shap) values for LightGBM |
 | `demo.py` | `python -m credit_risk_scorecard.demo` | Runs the real pipeline on synthetic applicants, for `make demo` |
 | `synthetic.py` | (imported, not run directly) | Makes the synthetic applicants used by `demo.py` and the tests |
@@ -41,7 +44,9 @@ Facts to look up: make targets, scripts, files and settings.
 |---|---|---|
 | `metrics.json` | `model.py` | Every number this project reports, in one machine-readable file |
 | `results.md` | `model.py` | The same numbers, as the Markdown the README quotes |
-| `gender_check.md`, `gender_check.json` | `gender_check.py` | The with/without-`CODE_GENDER` comparison |
+| `gender_check.md`, `gender_check.json` | `gender_check.py` | The with/without-`CODE_GENDER` comparison, with 95% intervals on the group results |
+| `weighting_check.md`, `weighting_check.json` | `weighting_check.py` | Both models with and without class weighting |
+| `split_check.md`, `split_check.json` | `split_check.py` | The results on five random splits |
 | `logreg_convergence.md` | `logreg_check.py` | The logistic regression's convergence, before and after centring |
 | `figures/calibration.png`, `figures/shap_summary.png` | `model.py` | The two charts in the README |
 | `model_risk_writeup.md` | written by hand | A one-page summary for a model-risk reviewer |

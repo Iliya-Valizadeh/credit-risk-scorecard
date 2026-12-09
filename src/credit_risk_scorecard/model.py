@@ -50,31 +50,41 @@ def load_frame(from_db: bool = False) -> pd.DataFrame:
     return pd.read_csv(DATA_DIR / "application_train.csv")
 
 
-def split(df: pd.DataFrame, sample: int | None = None) -> tuple[SplitPart, SplitPart, SplitPart]:
-    """Clean, optionally sample, and split 60/20/20 into train / calibration / test."""
+def split(
+    df: pd.DataFrame, sample: int | None = None, seed: int = RANDOM_STATE
+) -> tuple[SplitPart, SplitPart, SplitPart]:
+    """Clean, optionally sample, and split 60/20/20 into train / calibration / test.
+
+    `seed` is RANDOM_STATE for every reported number. Only split_check.py changes it.
+    """
     if sample:
-        df, _ = train_test_split(
-            df, train_size=sample, stratify=df[TARGET], random_state=RANDOM_STATE
-        )
+        df, _ = train_test_split(df, train_size=sample, stratify=df[TARGET], random_state=seed)
     df = F.clean(df)
     y = df[TARGET].astype(int)
     X = df.drop(columns=[TARGET])
     X_tr, X_rest, y_tr, y_rest = train_test_split(
-        X, y, test_size=0.4, stratify=y, random_state=RANDOM_STATE
+        X, y, test_size=0.4, stratify=y, random_state=seed
     )
     X_cal, X_te, y_cal, y_te = train_test_split(
-        X_rest, y_rest, test_size=0.5, stratify=y_rest, random_state=RANDOM_STATE
+        X_rest, y_rest, test_size=0.5, stratify=y_rest, random_state=seed
     )
     return (X_tr, y_tr), (X_cal, y_cal), (X_te, y_te)
 
 
-def train_baseline(Xtr: Any, ytr: ArrayLike, max_iter: int = 2000) -> LogisticRegression:
-    clf = LogisticRegression(max_iter=max_iter, class_weight="balanced")
+def train_baseline(
+    Xtr: Any, ytr: ArrayLike, max_iter: int = 2000, weighted: bool = True
+) -> LogisticRegression:
+    """Logistic regression, class-weighted unless `weighted` is False (weighting_check.py)."""
+    clf = LogisticRegression(max_iter=max_iter, class_weight="balanced" if weighted else None)
     clf.fit(Xtr, ytr)
     return clf
 
 
-def train_boosted(Xtr: Any, ytr: pd.Series) -> Any:
+def train_boosted(Xtr: Any, ytr: pd.Series, weighted: bool = True, seed: int = RANDOM_STATE) -> Any:
+    """LightGBM, class-weighted unless `weighted` is False (weighting_check.py).
+
+    `seed` is RANDOM_STATE for every reported number. Only split_check.py changes it.
+    """
     import lightgbm as lgb
 
     neg, pos = (ytr == 0).sum(), (ytr == 1).sum()
@@ -85,8 +95,8 @@ def train_boosted(Xtr: Any, ytr: pd.Series) -> Any:
         learning_rate=0.02,
         num_leaves=31,
         colsample_bytree=0.8,
-        scale_pos_weight=neg / pos,
-        random_state=RANDOM_STATE,
+        scale_pos_weight=neg / pos if weighted else 1.0,
+        random_state=seed,
         n_jobs=-1,
         verbose=-1,
     )

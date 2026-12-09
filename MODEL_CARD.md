@@ -96,8 +96,10 @@ the observed rate for women and 1.0 point below it for men. <!-- not-a-claim -->
 
 By age, non-defaulting applicants aged 20 to 29 <!-- not-a-claim --> are declined at
 30.7%, against 4.7% for those 60 and over. In each age band, the mean calibrated PD is
-close to the observed default rate. None of these group figures has an interval. The README explains what the
-check does and doesn't show.
+close to the observed default rate. The approval rates, recall and false-positive rates, and the gaps
+between groups, have 95% bootstrap intervals in `reports/gender_check.md`. The mean
+calibrated PD by group does not. The README explains what the check does and doesn't
+show.
 
 ## Ethical considerations
 
@@ -132,8 +134,9 @@ starting points, not values validated for this model.
 - The mean calibrated PD against the observed default rate, as each cohort's outcomes
   mature. Refit the calibrator if the gap exceeds 1 percentage point for two periods in
   a row. <!-- not-a-claim -->
-- ROC-AUC on each matured cohort. Retrain if it falls below 0.762, the lower end of the
-  test interval.
+- ROC-AUC on each matured cohort. Investigate if it falls below 0.762, the lower end of
+  the test interval, and retrain if the fall holds. One dip is weak evidence: on five
+  random splits of the same data, ROC-AUC ranged from 0.760 to 0.770.
 - The gender and age group check, each period. Escalate if a gap widens.
 - A scheduled retrain at least once a year, and after any change to the product, the
   approval policy or the data sources. <!-- not-a-claim -->

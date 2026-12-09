@@ -114,9 +114,13 @@ Each one could, in principle, have been steered by those numbers.
 - A stronger baseline, such as a scorecard with binned inputs. It could narrow the gap
   between LightGBM and logistic regression.
 - A different random split. The intervals cover resampling of the test rows only. They
-  do not cover a different train part or a different seed.
+  do not cover a different train part or a different seed. `split_check.py` repeats the
+  pipeline on five splits to show how far the results move (see the README).
 - Other groups. The group check covers gender and four age bands only.
 
 ## Changes to this plan
 
-None yet.
+- 2026-12-08: three checks were added, all after the original results existed, so none
+  is a pre-registered test. They put intervals on the group results, compare the models
+  with and without class weighting, and repeat the pipeline on five random splits. None
+  of them changed a model, a threshold or a headline number.
