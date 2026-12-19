@@ -8,6 +8,9 @@ git tag.
 
 ### Added
 
+- A small PyTorch network as a challenger on the same split, with `make eval-torch`,
+  a report and tests. It ranks about as well as the logistic regression and below
+  LightGBM (2026-12-19).
 - A binned ([WoE](docs/glossary.md#woe)) logistic regression scorecard as a second
   [baseline](docs/glossary.md#baseline), with points scaling, a saved points table, a
   train-versus-test [PSI](docs/glossary.md#psi) check and a comparison with LightGBM on

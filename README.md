@@ -178,6 +178,27 @@ So the weighting was not needed, and it is the reason the calibration step was. 
 headline models keep it because dropping it would change every number above. This is
 one split, and the intervals cover test-row noise only.
 
+### A neural network challenger
+
+`python -m credit_risk_scorecard.torch_check` trains a small PyTorch network (two hidden
+layers of 128 and 64 units, dropout 0.3) on the same features and the same split, with no
+class weighting, and scores it on the same test rows
+([reports/torch_challenger.md](reports/torch_challenger.md)). It needs `pip install torch`.
+
+| On test | ROC-AUC | PR-AUC | ECE |
+|---|---|---|---|
+| Logistic regression, weighted | 0.7524 | 0.2267 | 0.3411 |
+| LightGBM, weighted | 0.7687 | 0.2537 | 0.3145 |
+| PyTorch network, raw | 0.7537 | 0.2291 | 0.0071 |
+| PyTorch network, isotonic | 0.7534 | 0.2218 | 0.0020 |
+
+The network ranks about as well as the logistic regression and worse than LightGBM. Its
+ROC-AUC is 0.0150 below LightGBM's (95% paired [bootstrap](docs/glossary.md#bootstrap) interval
+-0.0181 to -0.0117, 300 resamples). Its raw scores are already close to the true rates, but that comes from
+leaving out the class weights, as the section above shows for LightGBM, not from the
+network. On these tabular features the boosted trees stay the better choice. This is one
+split and one untuned setup.
+
 ### Operating point
 
 | Raw-score threshold | Precision | Recall | Share declined |
