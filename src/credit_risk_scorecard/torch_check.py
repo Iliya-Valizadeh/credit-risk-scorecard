@@ -13,6 +13,7 @@ Writes reports/torch_challenger.md. Needs torch (pip install torch).
 from __future__ import annotations
 
 import time
+from typing import Any
 
 import numpy as np
 from sklearn.metrics import average_precision_score, roc_auc_score
@@ -21,8 +22,9 @@ from sklearn.model_selection import train_test_split
 from . import features as F
 from . import model as M
 from .calibrate import IsotonicCalibrator
+from .config import RANDOM_STATE
 
-SEED = M.RANDOM_STATE
+SEED = RANDOM_STATE
 BOOT = 300
 
 
@@ -38,7 +40,7 @@ def ece(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
     return float(total)
 
 
-def build_net(n_in: int):
+def build_net(n_in: int) -> Any:
     import torch.nn as nn
 
     return nn.Sequential(
@@ -50,7 +52,7 @@ def build_net(n_in: int):
 
 def train_net(
     Xtr: np.ndarray, ytr: np.ndarray, Xva: np.ndarray, yva: np.ndarray, max_epochs: int = 30
-):
+) -> tuple[Any, int, float]:
     """Train with AdamW and stop when validation ROC-AUC has not improved for 4 epochs."""
     import torch
 
@@ -86,11 +88,13 @@ def train_net(
     return net, epochs_run, best
 
 
-def predict(net, X: np.ndarray) -> np.ndarray:
+def predict(net: Any, X: np.ndarray) -> np.ndarray:
     import torch
 
     with torch.no_grad():
-        return torch.sigmoid(net(torch.from_numpy(X)).squeeze(1)).numpy()
+        return np.asarray(
+            torch.sigmoid(net(torch.from_numpy(X)).squeeze(1)).numpy(), dtype="float64"
+        )
 
 
 def boot_gap(
