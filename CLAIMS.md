@@ -46,6 +46,9 @@ one line by hand, add the comment `<!-- not-a-claim -->` to it.
 | 95% intervals on the false-positive rate, 20-29 and 60+ | 29.8%; 31.9%; 4.2%; 5.2% | `reports/gender_check.json#intervals.without_gender.age_band` | `python -m credit_risk_scorecard.gender_check` |
 | SHAP sample size | 2,000 | `src/credit_risk_scorecard/model.py` | `make eval` |
 | Logistic regression convergence (iterations, ROC-AUC) | 1,000; 149; 227; 0.7533; 0.7524; 0.752; 0.753 | `reports/logreg_convergence.md` | `python -m credit_risk_scorecard.logreg_check` |
+| PyTorch challenger on test (ROC-AUC, PR-AUC, [ECE](docs/glossary.md#ece): logistic regression, LightGBM, network raw, network isotonic) | 0.7524; 0.2267; 0.3411; 0.7687; 0.2537; 0.3145; 0.7537; 0.2291; 0.0071; 0.7534; 0.2218; 0.0020 | `reports/torch_challenger.md` | `python -m credit_risk_scorecard.torch_check` |
+| PyTorch network minus LightGBM, ROC-AUC (paired bootstrap interval, resamples) | 0.0150; -0.0181 to -0.0117; 300 | `reports/torch_challenger.md` | `python -m credit_risk_scorecard.torch_check` |
+| PyTorch network layers and dropout | 128; 64; 0.3 | `src/credit_risk_scorecard/torch_check.py` | `python -m credit_risk_scorecard.torch_check` |
 | Retrain trigger (lower bound of test interval) | 0.762 | `reports/metrics.json#bootstrap.roc_auc.lightgbm.lo` | `make eval` |
 | Binned scorecard inputs (candidates, dropped for low [IV](docs/glossary.md#iv), dropped for sign, kept; IV cut) | 122; 73; 19; 30; 0.02 | `reports/woe_metrics.json` | `python -m credit_risk_scorecard.woe_scorecard` |
 | Binned scorecard points scale (points at odds, points to double odds) | 600; 50; 20 | `reports/woe_metrics.json#points` | `python -m credit_risk_scorecard.woe_scorecard` |
