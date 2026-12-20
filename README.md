@@ -27,6 +27,14 @@ does not. To see the decision view, run `make eval` once, then
 
 ## Result
 
+LightGBM with history features scored 0.777 [ROC-AUC](docs/glossary.md#roc-auc) on the test part (95% interval
+0.771 to 0.784). That is 0.009 higher than the same model on the application table
+alone (paired interval 0.006 to 0.011), mostly because three history tables each add a
+little and the gains add up. The tables are the applicant's credits at other lenders,
+earlier applications at Home Credit, and payment behaviour on earlier loans. See
+[History features](#history-features). The sections after it describe the
+application-only models unless they say otherwise.
+
 LightGBM's [ROC-AUC](docs/glossary.md#roc-auc) on held-out test data is 0.769 (95%
 [confidence interval](docs/glossary.md#confidence-interval) 0.762 to 0.775). The
 [baseline](docs/glossary.md#baseline) logistic regression scores 0.752 (0.745 to
@@ -60,6 +68,81 @@ With `CODE_GENDER` as an input, LightGBM's ROC-AUC was 0.770, against 0.769 with
 README reported 0.736 and 0.734 from a 17,000-row sample. <!-- not-a-claim -->
 The code that drew that sample was never committed, so those numbers can't be checked
 again.
+
+### History features
+
+The base model reads one table, `application_train.csv`. Three more official Kaggle
+tables describe each applicant's past: `bureau.csv` (credits at other lenders),
+`previous_application.csv` (earlier Home Credit applications) and
+`installments_payments.csv` (what was paid, and when). [history.py](src/credit_risk_scorecard/history.py)
+turns each table into one row per applicant, with one function per table so a group can
+be switched off. The bureau group has counts of active and closed credits, total and
+mean debt, overdue amounts, debt to credit and days since the latest credit. The previous
+group has approved and refused counts, the refusal rate, amount asked against amount
+granted and days since the last decision. The installments group has mean and maximum
+days late, the share paid late and the share underpaid.
+
+`python -m credit_risk_scorecard.history_check` trains five LightGBM models on the same
+rows, seed and settings as the base model ([reports/history_check.md](reports/history_check.md)).
+Nothing was tuned, so there was no tuning to leak into the test part, and each model
+scored the test part once. No feature reads `TARGET`. Applicants with no rows in a table
+get zero for each count and the usual median fill for the rest. The tables cover
+85.7% (bureau), 94.6% (previous) and 94.8% (installments) of
+applicants. Brier is on isotonic-calibrated PDs, because the raw scores are inflated by
+class weighting.
+
+| Model | ROC-AUC | 95% interval | PR-AUC | 95% interval | Brier | 95% interval |
+|---|---|---|---|---|---|---|
+| base | 0.769 | 0.762 to 0.775 | 0.254 | 0.242 to 0.265 | 0.0673 | 0.0658 to 0.0690 |
+| base + bureau | 0.772 | 0.765 to 0.778 | 0.261 | 0.250 to 0.274 | 0.0671 | 0.0655 to 0.0687 |
+| base + previous | 0.771 | 0.765 to 0.778 | 0.258 | 0.246 to 0.270 | 0.0671 | 0.0656 to 0.0688 |
+| base + installments | 0.772 | 0.765 to 0.779 | 0.257 | 0.246 to 0.269 | 0.0671 | 0.0656 to 0.0688 |
+| all | 0.777 | 0.771 to 0.784 | 0.269 | 0.257 to 0.280 | 0.0666 | 0.0650 to 0.0682 |
+
+Gap to the base model, from the same resampled test rows:
+
+| Model | ROC-AUC gap | 95% interval | PR-AUC gap | 95% interval | Brier gap | 95% interval |
+|---|---|---|---|---|---|---|
+| base + bureau | 0.0031 | 0.0014 to 0.0047 | 0.0075 | 0.0035 to 0.0115 | -0.0003 | -0.0004 to -0.0001 |
+| base + previous | 0.0027 | 0.0011 to 0.0045 | 0.0041 | 0.0009 to 0.0073 | -0.0002 | -0.0004 to -0.0001 |
+| base + installments | 0.0034 | 0.0017 to 0.0051 | 0.0034 | 0.0007 to 0.0062 | -0.0002 | -0.0003 to -0.0001 |
+| all | 0.0087 | 0.0061 to 0.0115 | 0.0149 | 0.0099 to 0.0201 | -0.0007 | -0.0010 to -0.0005 |
+
+Every interval for ROC-AUC and PR-AUC excludes zero, so each group helps a little. The
+three single-group gaps add up to about the all-groups gap, so the groups mostly carry
+different information. No group alone is more than a small step. The Brier gap is under
+0.001, so the probabilities are barely better even though the ranking is.
+
+With all three groups, [calibration](docs/glossary.md#calibration) still works. The raw score overstates risk as before,
+and both calibrators fix it:
+
+| PDs on test | Mean PD | Brier | [ECE](docs/glossary.md#ece) | ROC-AUC |
+|---|---|---|---|---|
+| Raw (class-weighted) | 0.386 | 0.1797 | 0.3055 | 0.777 |
+| [Platt scaling](docs/glossary.md#platt-scaling) | 0.080 | 0.0666 | 0.0033 | 0.777 |
+| Isotonic | 0.080 | 0.0666 | 0.0021 | 0.777 |
+
+The top features by mean absolute [SHAP](docs/glossary.md#shap) value are below. Two history features reach the top
+10: `PREV_GRANTED_TO_ASKED` (how much of the requested amount earlier approved applications
+received) and `INST_SHARE_LATE` (the share of earlier installments paid late). The application
+columns still hold 74.3% of total SHAP, the bureau group 8.0%, the previous group
+10.6% and the installments group 7.1%.
+
+1. `EXT_SOURCE_2` (0.327)
+2. `EXT_SOURCE_3` (0.300)
+3. `EXT_SOURCE_1` (0.170)
+4. `ANNUITY_CREDIT_RATIO` (0.131)
+5. `DAYS_EMPLOYED` (0.115)
+6. `PREV_GRANTED_TO_ASKED` (0.110)
+7. `AMT_GOODS_PRICE` (0.093)
+8. `INST_SHARE_LATE` (0.082)
+9. `AMT_ANNUITY` (0.081)
+10. `NAME_EDUCATION_TYPE_Higher education` (0.070)
+
+![SHAP summary with history features](reports/figures/history_shap_summary.png)
+
+The deployed app and `models/pipeline.joblib` still use the application-only model. The
+history model is an evaluation here, not a saved pipeline.
 
 ### Other random splits
 
@@ -358,15 +441,15 @@ The three weaknesses most likely to change the headline result, from
 2. The [baseline](docs/glossary.md#baseline) is a plain logistic regression, not a
    scorecard with binned inputs, which is what banks use. Neither model is tuned, so the
    gap between them could move either way with more work.
-3. Only the application table is used. The bureau and previous-application tables
-   aren't, and adding them would likely change every number, in a direction this repo
-   hasn't measured.
+3. The saved pipeline, the app and every section except History features use only the
+   application table. The history tables lifted ROC-AUC by a small amount, and the group,
+   expected-loss and scorecard checks were not rerun on the history model.
 
 Also worth knowing: there are no SQL features built yet (`sql/features.sql` holds one
-commented example, and the bureau and previous-application tables aren't used).
+commented example).
 Earlier versions of this README said there was a SQL feature pipeline. There isn't
 one yet. Missing values are imputed without a flag saying they were missing, which
-credit data often needs. The full ranked list of 18 weaknesses, including the smaller ones, is in <!-- not-a-claim -->
+credit data often needs. The full ranked list of 21 weaknesses, including the smaller ones, is in <!-- not-a-claim -->
 [docs/whats_weak.md](docs/whats_weak.md). The model shouldn't be used for pricing,
 collections or any real lending decision; see [MODEL_CARD.md](MODEL_CARD.md) and
 [reports/model_risk_writeup.md](reports/model_risk_writeup.md).

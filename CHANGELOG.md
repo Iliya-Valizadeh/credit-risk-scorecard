@@ -8,6 +8,11 @@ git tag.
 
 ### Added
 
+- `history.py` and `history_check.py`: credit-history features from the bureau, previous
+  application and installments tables, and an ablation on the same split. All three
+  groups together raise [ROC-AUC](docs/glossary.md#roc-auc) by a small amount, and each
+  group helps a little (2026-12-20).
+
 - A small PyTorch network as a challenger on the same split, with `make eval-torch`,
   a report and tests. It ranks about as well as the logistic regression and below
   LightGBM (2026-12-19).

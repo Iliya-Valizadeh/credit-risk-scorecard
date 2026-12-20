@@ -54,7 +54,7 @@ split.
 
 The same source file, train split only (184,506 rows). `DAYS_EMPLOYED` = 365243 means
 "not employed" and is treated as missing. The bureau, previous-application and
-payment-history tables are not used. The model has 244 inputs after encoding:
+payment-history tables are not used by this model (the history ablation below tests them). It has 244 inputs after encoding:
 application fields, three engineered ratios and one-hot categories.
 
 It is LightGBM with 600 trees, learning rate 0.02, 31 leaves and `scale_pos_weight` set
@@ -72,6 +72,7 @@ or above, which declines the riskiest 20% of the calibration split.
 | Logistic regression [baseline](docs/glossary.md#baseline) ROC-AUC | 0.752 (0.745 to 0.759) |
 | Binned ([WoE](docs/glossary.md#woe)) scorecard [baseline](docs/glossary.md#baseline) ROC-AUC | 0.743 (0.736 to 0.750); gap to LightGBM 0.023 to 0.029 |
 | At the decision rule | 19.5% declined, recall 53.2%, precision 22.0% |
+| With history features (all three tables, not the saved model) ROC-AUC | 0.777 (0.771 to 0.784); gap to this model 0.006 to 0.011, see [README](README.md#history-features) |
 
 ### Calibration
 
@@ -118,7 +119,8 @@ a fairness and legal review.
 - The target is broader than a regulatory default definition.
 - The [expected loss](docs/glossary.md#expected-loss) view uses an assumed
   [LGD](docs/glossary.md#lgd) (45%) and exposure (full credit amount).
-- There is no hyperparameter tuning and no bureau or behavioural data.
+- There is no hyperparameter tuning. Bureau and payment-history features were tested in
+  the ablation above but are not in this model.
 - Home Credit's applicants may not resemble any particular Canadian lender's customers.
 
 The full, ranked list of weaknesses is in [docs/whats_weak.md](docs/whats_weak.md).

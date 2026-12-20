@@ -10,7 +10,7 @@ DOCS := README.md CLAIMS.md CHANGELOG.md $(wildcard MODEL_CARD.md DATASHEET.md) 
 	docs/eval_plan.md docs/whats_weak.md docs/glossary.md docs/ml_test_score.md \
 	docs/tutorial.md docs/reference.md docs/explanation.md docs/how-to docs/decisions
 
-.PHONY: setup lint test eval eval-extra eval-torch demo check-docs all
+.PHONY: setup lint test eval eval-extra eval-history eval-torch demo check-docs all
 
 setup:
 	uv sync
@@ -46,6 +46,16 @@ eval-extra:
 	fi
 	$(RUN) python -m $(PKG).weighting_check
 	$(RUN) python -m $(PKG).split_check
+
+# The history-feature ablation: base, each history table alone, and all three. Needs
+# bureau.csv, previous_application.csv and installments_payments.csv in data/. Takes
+# about 10 minutes and writes reports/history_check.json and .md.
+eval-history:
+	@if [ ! -f "data/installments_payments.csv" ]; then \
+		echo "Missing the history tables. See data/README.md for how to download them."; \
+		exit 1; \
+	fi
+	$(RUN) python -m $(PKG).history_check
 
 eval-torch:
 	@if [ ! -f "$(DATA)" ]; then \
