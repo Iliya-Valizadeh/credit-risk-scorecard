@@ -72,7 +72,7 @@ or above, which declines the riskiest 20% of the calibration split.
 | Logistic regression [baseline](docs/glossary.md#baseline) ROC-AUC | 0.752 (0.745 to 0.759) |
 | Binned ([WoE](docs/glossary.md#woe)) scorecard [baseline](docs/glossary.md#baseline) ROC-AUC | 0.743 (0.736 to 0.750); gap to LightGBM 0.023 to 0.029 |
 | At the decision rule | 19.5% declined, recall 53.2%, precision 22.0% |
-| With history features (all three tables, not the saved model) ROC-AUC | 0.777 (0.771 to 0.784); gap to this model 0.006 to 0.011, see [README](README.md#history-features) |
+| With history features (all three tables, tuned by cross-validation, not the saved model) ROC-AUC | 0.782 (0.775 to 0.788); gap to this model 0.010 to 0.016, see [README](README.md#history-features) |
 
 ### Calibration
 

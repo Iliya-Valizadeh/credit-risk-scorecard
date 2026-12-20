@@ -49,12 +49,15 @@ eval-extra:
 
 # The history-feature ablation: base, each history table alone, and all three. Needs
 # bureau.csv, previous_application.csv and installments_payments.csv in data/. Takes
-# about 10 minutes and writes reports/history_check.json and .md.
+# about 3 hours: the tuning search on the train part (history_tuning.py), then the
+# ablation (history_check.py). It writes reports/history_tuning.json, history_check.json
+# and history_check.md.
 eval-history:
 	@if [ ! -f "data/installments_payments.csv" ]; then \
 		echo "Missing the history tables. See data/README.md for how to download them."; \
 		exit 1; \
 	fi
+	$(RUN) python -m $(PKG).history_tuning
 	$(RUN) python -m $(PKG).history_check
 
 eval-torch:

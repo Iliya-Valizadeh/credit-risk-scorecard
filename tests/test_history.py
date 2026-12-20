@@ -3,13 +3,16 @@
 import inspect
 import json
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
 import pytest
 
+from credit_risk_scorecard import features as F
 from credit_risk_scorecard import history as H
 from credit_risk_scorecard import history_check as HC
+from credit_risk_scorecard import history_tuning as T
 from credit_risk_scorecard import model as M
 from credit_risk_scorecard.config import DATA_DIR
 from credit_risk_scorecard.synthetic import make_applicants, make_history
@@ -162,10 +165,25 @@ def test_ablation_runs_on_synthetic_data_and_main_writes_reports(
     apps = make_applicants(n=2500, seed=3)
     tables = {g: H.GROUPS[g][1](t) for g, t in make_history(apps).items()}
     monkeypatch.setattr(HC, "FIGURES_DIR", tmp_path)
-    r = HC.run(apps, tables, n_boot=20)
-    assert list(r["arms"]) == list(HC.ARMS)
-    assert r["arms"]["all"]["n_features_encoded"] > r["arms"]["base"]["n_features_encoded"]
-    assert "gap_vs_base" not in r["arms"]["base"] and "gap_vs_base" in r["arms"]["all"]
+    tuning = {
+        "tuned_params": {"learning_rate": 0.1, "num_leaves": 7, "n_estimators": 30},
+        "untuned": {"cv_auc_mean": 0.70},
+        "tuned_cv_auc_mean": 0.71,
+        "chosen_by_cv": "tuned",
+    }
+    r = HC.run(apps, tables, n_boot=20, tuning=tuning)
+    assert list(r["arms"]) == [*HC.ARMS, HC.TUNED]
+    t = r["arms"][HC.TUNED]
+    assert t["cv_roc_auc"] == 0.71 and r["arms"][HC.UNTUNED]["cv_roc_auc"] == 0.70
+    assert "gap_vs_untuned" in t and "gap_vs_base" in t
+    d = r["decision"]
+    assert d["best_arm"] == HC.TUNED
+    assert d["base"]["expected_loss"]["lgd"] == 0.45
+    assert {g["group"] for g in d["best"]["gender"]} <= {"F", "M"}
+    assert 0 < d["best"]["operating_point"]["recall"] <= 1
+    assert "Decision view" in HC.markdown(r) and "n/a" in HC.markdown(r)
+    assert r["arms"]["all, untuned"]["n_features_encoded"] > r["arms"]["base"]["n_features_encoded"]
+    assert "gap_vs_base" not in r["arms"]["base"] and "gap_vs_base" in r["arms"]["all, untuned"]
     assert (tmp_path / "history_calibration.png").exists()
     assert sum(r["shap_group_share_all"].values()) == pytest.approx(1.0)
     assert "# History features: ablation" in HC.markdown(r)
@@ -173,7 +191,11 @@ def test_ablation_runs_on_synthetic_data_and_main_writes_reports(
     monkeypatch.setattr(M, "load_frame", lambda from_db=False: apps)
     monkeypatch.setattr(M, "REPORTS_DIR", tmp_path)
     monkeypatch.setattr(H, "history_table", lambda g, d=DATA_DIR: tables[g])
-    HC.main(n_boot=10)
+    HC.main(n_boot=10)  # no tuning file yet: five arms
+    assert (
+        "all, tuned" not in json.loads((tmp_path / "history_check.json").read_text("utf-8"))["arms"]
+    )
+    assert HC.run(apps, tables, n_boot=5, figures=False)["decision"]["best_arm"] == HC.UNTUNED
     out = json.loads((tmp_path / "history_check.json").read_text(encoding="utf-8"))
     assert out["n_boot"] == 10 and (tmp_path / "history_check.md").exists()
     assert "Gap to base" in capsys.readouterr().out
@@ -192,8 +214,13 @@ def test_a_mismatched_test_part_is_refused(monkeypatch: pytest.MonkeyPatch) -> N
     tables = {g: H.GROUPS[g][1](t) for g, t in make_history(apps).items()}
     real = HC.fit_arm
 
-    def shifted(df: pd.DataFrame, t: dict[str, pd.DataFrame], groups: tuple[str, ...]) -> dict:  # type: ignore[type-arg]
-        out = real(df, t, groups)
+    def shifted(
+        df: pd.DataFrame,
+        t: dict[str, pd.DataFrame],
+        groups: tuple[str, ...],
+        params: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        out = real(df, t, groups, params)
         if groups:
             out["test_index"] = out["test_index"][::-1][1:]
         return out
@@ -201,3 +228,51 @@ def test_a_mismatched_test_part_is_refused(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setattr(HC, "fit_arm", shifted)
     with pytest.raises(RuntimeError, match="different test part"):
         HC.run(apps, tables, n_boot=5, figures=False)
+
+
+def test_sample_configs_are_fixed_and_inside_the_search_space() -> None:
+    a = T.sample_configs(30)
+    assert a == T.sample_configs(30) and a != T.sample_configs(30, seed=1)
+    for c in a:
+        assert 0.02 <= c["learning_rate"] <= 0.05 and c["num_leaves"] in (15, 31, 63, 127)
+        assert c["min_child_samples"] in (20, 50, 100, 200)
+        assert 0.5 <= c["colsample_bytree"] <= 0.9 and 0.6 <= c["subsample"] <= 1.0
+        assert 0.1 <= c["reg_lambda"] <= 50 and c["subsample_freq"] == 1
+
+
+def test_tune_returns_a_table_and_picks_the_best_mean_cv_auc(tmp_path: Path) -> None:
+    apps = make_applicants(n=1500, seed=8)
+    (X_tr, y_tr), _, _ = M.split(apps)
+    X = F.build_preprocessor(X_tr).fit_transform(X_tr).astype(np.float32)
+    lines: list[str] = []
+    r = T.tune(X, y_tr, n_configs=2, n_splits=3, log=lines.append, max_trees=40)
+    assert len(r["search"]) == 2 and len(lines) == 3
+    assert len(r["search"][0]["fold_auc"]) == 3 and len(r["untuned"]["fold_auc"]) == 3
+    best = max(r["search"], key=lambda t: t["cv_auc_mean"])
+    assert r["best_config"] == best["config"]
+    assert r["tuned_params"]["n_estimators"] == int(np.median(best["best_iteration"]))
+    assert r["chosen_by_cv"] in ("tuned", "untuned")
+    assert r["untuned"]["best_iteration"] == [T.UNTUNED_TREES] * 3
+
+
+def test_tuning_main_writes_the_report_and_uses_no_test_rows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    apps = make_applicants(n=1200, seed=9)
+    tables = {g: H.GROUPS[g][1](t) for g, t in make_history(apps).items()}
+    seen: list[int] = []
+
+    def fake_tune(X: np.ndarray, y: pd.Series, n: int) -> dict[str, Any]:
+        seen.append(len(y))
+        return {"chosen_by_cv": "untuned"}
+
+    monkeypatch.setattr(M, "load_frame", lambda from_db=False: apps)
+    monkeypatch.setattr(H, "history_table", lambda g, d=DATA_DIR: tables[g])
+    monkeypatch.setattr(T, "tune", fake_tune)
+    out = tmp_path / "t.json"
+    T.main(n_configs=1, path=out)
+    assert json.loads(out.read_text(encoding="utf-8")) == {"chosen_by_cv": "untuned"}
+    assert seen == [int(len(apps) * 0.6)]  # only the train part reaches the search
+    monkeypatch.setattr(M, "REPORTS_DIR", tmp_path)
+    T.main(n_configs=1)
+    assert (tmp_path / T.TUNING_PATH_NAME).exists()
