@@ -8,6 +8,13 @@ git tag.
 
 ### Added
 
+- `history.py` and `history_check.py`: credit-history features from the bureau, previous
+  application and installments tables, and an ablation on the same split. All three
+  groups together raise [ROC-AUC](docs/glossary.md#roc-auc) by a small amount, and each
+  group helps a little. `history_tuning.py` adds cross-validated LightGBM settings chosen on
+  the train part only, and the decline rule, [expected loss](docs/glossary.md#expected-loss) and group checks are rerun on
+  the history model (2026-12-20).
+
 - A small PyTorch network as a challenger on the same split, with `make eval-torch`,
   a report and tests. It ranks about as well as the logistic regression and below
   LightGBM (2026-12-19).

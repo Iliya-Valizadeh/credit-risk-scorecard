@@ -80,26 +80,35 @@ def train_baseline(
     return clf
 
 
-def train_boosted(Xtr: Any, ytr: pd.Series, weighted: bool = True, seed: int = RANDOM_STATE) -> Any:
+def train_boosted(
+    Xtr: Any,
+    ytr: pd.Series,
+    weighted: bool = True,
+    seed: int = RANDOM_STATE,
+    params: dict[str, Any] | None = None,
+) -> Any:
     """LightGBM, class-weighted unless `weighted` is False (weighting_check.py).
 
     `seed` is RANDOM_STATE for every reported number. Only split_check.py changes it.
+    `params` overrides the defaults below; only history_tuning.py passes it.
     """
     import lightgbm as lgb
 
     neg, pos = (ytr == 0).sum(), (ytr == 1).sum()
     # The first version also passed subsample=0.8, which LightGBM ignores unless
     # subsample_freq > 0. It was removed so the config says what the model does.
-    clf = lgb.LGBMClassifier(
-        n_estimators=600,
-        learning_rate=0.02,
-        num_leaves=31,
-        colsample_bytree=0.8,
-        scale_pos_weight=neg / pos if weighted else 1.0,
-        random_state=seed,
-        n_jobs=-1,
-        verbose=-1,
-    )
+    settings: dict[str, Any] = {
+        "n_estimators": 600,
+        "learning_rate": 0.02,
+        "num_leaves": 31,
+        "colsample_bytree": 0.8,
+        "scale_pos_weight": neg / pos if weighted else 1.0,
+        "random_state": seed,
+        "n_jobs": -1,
+        "verbose": -1,
+        **(params or {}),
+    }
+    clf = lgb.LGBMClassifier(**settings)
     clf.fit(Xtr, ytr)
     return clf
 
