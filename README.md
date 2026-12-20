@@ -27,18 +27,18 @@ does not. To see the decision view, run `make eval` once, then
 
 ## Result
 
-LightGBM with history features and cross-validated settings scored 0.782 [ROC-AUC](docs/glossary.md#roc-auc) on the
-test part (95% interval 0.775 to 0.788). That is 0.013 higher than the base model
+With application data only, LightGBM scores 0.769 [ROC-AUC](docs/glossary.md#roc-auc) on the test part. With history
+features and cross-validated settings it scores 0.782 (95% interval 0.775 to 0.788). That is 0.013 higher than the base model
 (paired interval 0.010 to 0.016), mostly because three history tables each add a little and the
 gains add up. Tuning adds a further 0.004. The tables are the applicant's credits at other
 lenders, earlier applications at Home Credit, and payment behaviour on earlier loans. See
 [History features](#history-features). The sections after it describe the
 application-only models unless they say otherwise.
 
-LightGBM's [ROC-AUC](docs/glossary.md#roc-auc) on held-out test data is 0.769 (95%
-[confidence interval](docs/glossary.md#confidence-interval) 0.762 to 0.775). The
+The application-only LightGBM's ROC-AUC has a 95%
+[confidence interval](docs/glossary.md#confidence-interval) of 0.762 to 0.775. The
 [baseline](docs/glossary.md#baseline) logistic regression scores 0.752 (0.745 to
-0.759), so LightGBM ranks applicants better, but only by a small margin. Every number
+0.759). Every number
 below comes from `python -m credit_risk_scorecard.model` (about 3 minutes), which
 writes [reports/results.md](reports/results.md). Running it twice gives identical
 numbers.
