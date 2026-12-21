@@ -274,15 +274,35 @@ class WoEScorecard:
                 )
         return pd.DataFrame(rows)
 
-    def score(self, X: pd.DataFrame) -> np.ndarray:
-        """Points for each row, from the bins. Equals OFFSET - FACTOR * logit(PD)."""
+    def feature_points(self, X: pd.DataFrame) -> np.ndarray:
+        """Points each selected feature gives each row: one column per feature.
+
+        The columns of a row add up to `score`.
+        """
         assert self.lr is not None
         n = len(self.selected)
         b0 = float(self.lr.intercept_[0])
-        total = np.zeros(len(X))
-        for c, coef in zip(self.selected, self.lr.coef_[0], strict=True):
-            total += -FACTOR * (coef * self.bins[c].transform(X[c]) + b0 / n) + OFFSET / n
-        return total
+        cols = [
+            -FACTOR * (coef * self.bins[c].transform(X[c]) + b0 / n) + OFFSET / n
+            for c, coef in zip(self.selected, self.lr.coef_[0], strict=True)
+        ]
+        return np.column_stack(cols)
+
+    def best_points(self) -> np.ndarray:
+        """The most points any bin of each selected feature can give (the lowest-risk bin)."""
+        assert self.lr is not None
+        n = len(self.selected)
+        b0 = float(self.lr.intercept_[0])
+        return np.array(
+            [
+                float((-FACTOR * (coef * self.bins[c].woe + b0 / n) + OFFSET / n).max())
+                for c, coef in zip(self.selected, self.lr.coef_[0], strict=True)
+            ]
+        )
+
+    def score(self, X: pd.DataFrame) -> np.ndarray:
+        """Points for each row, from the bins. Equals OFFSET - FACTOR * logit(PD)."""
+        return np.asarray(self.feature_points(X).sum(axis=1))
 
 
 def psi(expected: np.ndarray, actual: np.ndarray, eps: float = 1e-4) -> float:

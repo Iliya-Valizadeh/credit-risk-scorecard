@@ -108,6 +108,97 @@ How the choice was locked: the model, its settings and the blend weight were wri
 
 The three outside credit scores and the six features built from them reach a test ROC-AUC of 0.726 (0.719 to 0.734) in a small LightGBM, and a logistic regression on their average reaches 0.722. The full v2 LightGBM adds 0.0628 on top of the small LightGBM (paired interval 0.0578 to 0.0679). Without any outside score or feature built from them, the same model still reaches 0.762 (0.755 to 0.768), so the outside scores are worth 0.0272 of the full model's ROC-AUC (0.0230 to 0.0308). These test numbers are a check made after the model was chosen, not a basis for choosing. Cross-validation on the train part, with one LightGBM seed, gives 0.7218 for the outside scores alone, 0.7161 for the logistic regression, 0.7546 without the outside scores and 0.7819 for the full model ([reports/beyond_outside_scores.json](reports/beyond_outside_scores.json)).
 
+### Lean champion and bank benchmark
+
+The v2 blend ranks best, but it needs two libraries and its rank average is not a probability. So I built a smaller model and measured what it gives up. It is one LightGBM on 291 features. It drops the three feature families that the ablation showed add nothing (application ratios, monthly status of other lenders' credits, point-of-sale and cash). It is monotone in the three outside credit scores, so risk never rises when a score rises. Its probabilities come from a two-parameter Platt map fitted on out-of-fold predictions. Three candidates were compared by 5-fold CV on the train part, and the choice was written to [reports/lean_protocol.json](reports/lean_protocol.json) in commit `ce453ef` before the test part was scored.
+
+This is a second look at the same test part. The v2 blend and v2 LightGBM were already scored on it once, so these intervals are not for a fresh holdout. Run `python -m credit_risk_scorecard.lean_v2 choose`, then `score`, then `python -m credit_risk_scorecard.bank_run`.
+
+| Model | Test ROC-AUC | 95% interval | CV ROC-AUC on the train part |
+|---|---|---|---|
+| Lean champion | 0.788 | 0.781 to 0.795 | 0.7807 |
+| v2 blend | 0.790 | 0.784 to 0.796 | 0.7832 |
+| [WoE](docs/glossary.md#woe) scorecard (30 application features) | 0.743 | 0.736 to 0.750 | n/a |
+
+The paired difference, lean minus blend, is -0.0018 (-0.0032 to -0.0004). The lean model does not beat the blend. It lost in all 5 CV folds too. The paired gap to the scorecard is 0.0453 (0.0410 to 0.0498). About 0.026 of that gap is the model class on the same application inputs (0.769 for LightGBM against 0.743), and the rest is the history features the scorecard never sees. <!-- not-a-claim -->
+
+| Calibration on the test part | Brier | ECE |
+|---|---|---|
+| Lean champion | 0.0658 | 0.0035 |
+| v2 blend (isotonic) | 0.0656 | 0.0025 |
+| WoE scorecard | 0.0688 | 0.0026 |
+
+Before the Platt map the lean model's ECE was 0.2836, because class weighting inflates the raw probabilities. After it, the mean predicted default rate is 0.0827 against 0.0807 observed. The lean model is not better calibrated than the blend or the scorecard on ECE.
+
+Which to run in production: the lean model. The rule I wrote before scoring was to prefer it if it lands within 0.002 of the blend, and it does. It is one library, its outside-score behaviour can be read and checked, its reason codes come straight from TreeSHAP, and its calibration is two parameters. The blend stays the better ranker by 0.0018, which is the price.
+
+Test ROC-AUC sits about 0.007 above CV for every arm (v2 LightGBM: CV 0.7826, test 0.789). Each CV model trains on 4 of 5 parts of the train part and the final model on all of it, and the test interval is about 0.006 either side. I did not prove that this explains the whole gap. <!-- not-a-claim -->
+
+#### Scorecard points
+
+The scorecard is scaled so that 600 points mean 50 to 1 odds of a good loan against a bad one, and 20 points double the odds. Cut into 10 bands at train-score deciles, the default rate falls from each band to the next on both the train and the test part.
+
+| Band | Points | Applicants | Default rate |
+|---|---|---|---|
+| 1 | 464 to 532 | 6,119 | 0.256 |
+| 2 | 532 to 544 | 6,100 | 0.147 |
+| 3 | 544 to 553 | 6,082 | 0.101 |
+| 4 | 553 to 560 | 6,242 | 0.086 |
+| 5 | 560 to 567 | 6,193 | 0.062 |
+| 6 | 567 to 574 | 6,111 | 0.051 |
+| 7 | 574 to 582 | 6,146 | 0.041 |
+| 8 | 582 to 590 | 6,093 | 0.030 |
+| 9 | 590 to 601 | 6,180 | 0.022 |
+| 10 | 601 to 665 | 6,237 | 0.015 |
+
+#### Reasons for a decline
+
+At the 20% decline cutoff, 12,099 test applicants are declined by the lean model and 12,162 by the scorecard. Each one gets three reasons, saved in [reports/reason_codes_lightgbm.csv](reports/reason_codes_lightgbm.csv) and [reports/reason_codes_scorecard.csv](reports/reason_codes_scorecard.csv). For the lean model they are the three largest positive [SHAP](docs/glossary.md#shap) values. The text says how the applicant compares with the typical train applicant. Five declined applicants, chosen by position in the sorted list of ids declined by both models:
+
+| Applicant | Predicted PD | Reason 1 | Reason 2 | Reason 3 |
+|---|---|---|---|---|
+| A | 0.3822 | Outside credit score 3 (lower than typical) | Outside credit score 1 (lower than typical) | Share of earlier applications refused (higher than typical) |
+| B | 0.5342 | Outside credit score 2 (lower than typical) | Loan payment relative to loan amount (higher than typical) | Average days late in the last year (higher than typical) |
+| C | 0.2979 | Outside credit score 2 (lower than typical) | Loan payment relative to loan amount (higher than typical) | Average amount granted earlier (lower than typical) |
+| D | 0.2109 | Outside credit score 2 (lower than typical) | Share of instalments paid late in the last year (higher than typical) | Total credit at other lenders (lower than typical) |
+| E | 0.3116 | Outside credit score 2 (lower than typical) | Average interest rate on earlier approved loans (higher than typical) | Highest interest rate on earlier approved loans (higher than typical) |
+
+For the scorecard, the reasons are the three characteristics where the applicant lost the most points against the best bin. Applicant A, for example, lost 45.1 points on outside credit score 3, 33.7 on outside credit score 1 and 28.6 on education.
+
+#### Stability and fairness at the cutoff
+
+The score [PSI](docs/glossary.md#psi) between the train part and the test part is 0.0020 against out-of-fold train scores and 0.0005 against in-sample train scores. The largest CSI among the 10 inputs with the most gain is 0.0004. The scorecard's score PSI is 0.0001. All of these are far below the 0.10 watch line. Home Credit has no application dates, so this is a split-to-split check on two random parts of one table. It is not an out-of-time test and says nothing about drift after launch.
+
+At the 20% cutoff, the lean model's approval rate, default rate and adverse impact ratio (a group's approval rate divided by the highest group's) are:
+
+| Group | Applicants | Approval rate | Default rate | Default rate among approved | Adverse impact ratio |
+|---|---|---|---|---|---|
+| Women | 40,345 | 0.828 | 0.070 | 0.039 | 1.000 |
+| Men | 21,158 | 0.757 | 0.102 | 0.055 | 0.914 |
+| Age 20-29 | 8,975 | 0.655 | 0.115 | 0.053 | 0.706 |
+| Age 30-44 | 24,664 | 0.774 | 0.090 | 0.045 | 0.834 |
+| Age 45-59 | 20,778 | 0.859 | 0.067 | 0.042 | 0.926 |
+| Age 60+ | 7,086 | 0.928 | 0.048 | 0.036 | 1.000 |
+
+Applicants aged 20 to 29 fall below the usual 0.8 line, at 0.706. Their default rate is also the highest, but age is a direct input through the days-of-birth column, so a lender in Canada would have to review this before any use. Gender is not an input, and its ratio is 0.914. The scorecard gives 0.601 for the youngest band. All numbers are in [reports/bank_report.json](reports/bank_report.json).
+
+#### Cutoff table
+
+Decline the riskiest share of applicants, with the cutoff taken from the calibration part. [Expected loss](docs/glossary.md#expected-loss) is the calibrated PD times 45% loss given default times the credit amount, on the approved loans, in the data's own currency.
+
+| [Decline rate](docs/glossary.md#decline-rate) | Approval rate | Recall | Default rate among approved | Expected loss |
+|---|---|---|---|---|
+| 5% | 0.951 | 0.228 | 0.0656 | 1,028,517,925 |
+| 10% | 0.903 | 0.366 | 0.0567 | 871,232,718 |
+| 15% | 0.854 | 0.476 | 0.0495 | 743,355,812 |
+| 20% | 0.803 | 0.565 | 0.0437 | 632,910,646 |
+| 25% | 0.754 | 0.633 | 0.0392 | 541,773,413 |
+| 30% | 0.702 | 0.698 | 0.0348 | 458,225,247 |
+| 35% | 0.652 | 0.744 | 0.0317 | 388,909,545 |
+| 40% | 0.603 | 0.790 | 0.0281 | 327,618,666 |
+
+At 20%, the loss implied by the observed outcomes on approved loans is 590,276,715, so the model's expected loss overstates it by about 7%. <!-- not-a-claim -->
+
 ### Ranking
 
 | Model | ROC-AUC | 95% interval | [PR-AUC](docs/glossary.md#pr-auc) | 95% interval |
@@ -575,7 +666,7 @@ Also worth knowing: there are no SQL features built yet (`sql/features.sql` hold
 commented example).
 Earlier versions of this README said there was a SQL feature pipeline. There isn't
 one yet. Missing values are imputed without a flag saying they were missing, which
-credit data often needs. The full ranked list of 27 weaknesses, including the smaller ones, is in <!-- not-a-claim -->
+credit data often needs. The full ranked list of 34 weaknesses, including the smaller ones, is in <!-- not-a-claim -->
 [docs/whats_weak.md](docs/whats_weak.md). The model shouldn't be used for pricing,
 collections or any real lending decision; see [MODEL_CARD.md](MODEL_CARD.md) and
 [reports/model_risk_writeup.md](reports/model_risk_writeup.md).
@@ -589,6 +680,7 @@ collections or any real lending decision; see [MODEL_CARD.md](MODEL_CARD.md) and
   files, looked up rather than read start to end.
 - Explanation: [docs/explanation.md](docs/explanation.md), the reasoning behind the
   pipeline's design.
+- Model card, by the headings of OSFI Guideline E-23: [docs/model_card.md](docs/model_card.md).
 - Glossary: [docs/glossary.md](docs/glossary.md), one plain sentence per technical
   term used across these docs.
 

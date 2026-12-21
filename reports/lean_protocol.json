@@ -1,0 +1,137 @@
+{
+  "status": "test set not yet scored",
+  "written_at_utc": "2026-12-21T16:39:14+00:00",
+  "code_commit": "569411a117f7cbb6591e7b16f275c8c186745cf0",
+  "selection_data": "5-fold CV on the train part only (184,506 rows), folds from seed 42",
+  "note": "Second look at the test part: the v2 blend and v2 LightGBM were already scored on it once (reports/v2_final.json). This model is chosen without reading it.",
+  "features": {
+    "n_features": 291,
+    "sha256_of_ordered_names": "d145f0c7004ceda1252ec4c42b506f6ed09a3a86f6a2e169d1184fd64d007584",
+    "kept_new_families": [
+      "credit_card",
+      "recent_history"
+    ],
+    "dropped_families": [
+      "app_domain",
+      "bureau_balance",
+      "pos_cash"
+    ],
+    "drop_rule": "dropping each family alone changed v2 CV ROC-AUC by 0.0005 or less (reports/v2_feature_ablation.json#leave_one_family_out)"
+  },
+  "lightgbm": {
+    "config": {
+      "learning_rate": 0.02,
+      "num_leaves": 47,
+      "min_child_samples": 200,
+      "colsample_bytree": 0.2,
+      "subsample": 0.7,
+      "reg_lambda": 20,
+      "reg_alpha": 1,
+      "subsample_freq": 1
+    },
+    "seed": 42,
+    "monotone_features": [
+      "num__EXT_SOURCE_1",
+      "num__EXT_SOURCE_2",
+      "num__EXT_SOURCE_3"
+    ],
+    "monotone_direction": "-1: risk does not rise as the outside credit score rises",
+    "n_estimators_for_refit": 962,
+    "n_estimators_rule": "median best iteration over the 5 folds",
+    "class_weighting": "scale_pos_weight as in the rest of the repo; the calibrator removes its effect on the probabilities"
+  },
+  "selection": {
+    "candidates": {
+      "lean": {
+        "monotone": false,
+        "colsample_bytree": 0.1,
+        "cv_roc_auc_mean": 0.7799534772463755,
+        "cv_roc_auc_sd": 0.004986712835934329,
+        "fold_roc_auc": [
+          0.7829028256506944,
+          0.7834568706967283,
+          0.7791477235089747,
+          0.7826934048628709,
+          0.7715665615126098
+        ],
+        "best_iteration": [
+          1079,
+          1136,
+          1251,
+          1125,
+          1099
+        ]
+      },
+      "lean monotone": {
+        "monotone": true,
+        "colsample_bytree": 0.1,
+        "cv_roc_auc_mean": 0.7799547198762797,
+        "cv_roc_auc_sd": 0.004870606354911408,
+        "fold_roc_auc": [
+          0.7822779976891567,
+          0.783820172807633,
+          0.7792367257475677,
+          0.7826540495256588,
+          0.7717846536113822
+        ],
+        "best_iteration": [
+          1372,
+          1393,
+          1350,
+          1125,
+          1282
+        ]
+      },
+      "lean monotone colsample 0.2": {
+        "monotone": true,
+        "colsample_bytree": 0.2,
+        "cv_roc_auc_mean": 0.7806800592574923,
+        "cv_roc_auc_sd": 0.0045159405844410845,
+        "fold_roc_auc": [
+          0.7816347345171866,
+          0.7842019403596336,
+          0.7810624294397002,
+          0.7835566790776992,
+          0.772944512893242
+        ],
+        "best_iteration": [
+          958,
+          1132,
+          1052,
+          865,
+          962
+        ]
+      }
+    },
+    "rule": "highest CV ROC-AUC, except a monotone candidate within 0.0005 of the best wins",
+    "chosen": "lean monotone colsample 0.2"
+  },
+  "calibration": {
+    "fitted_on": "out-of-fold predictions on the train part",
+    "chosen": "platt",
+    "rule": "lowest mean Brier score on held-out folds of the out-of-fold predictions",
+    "mean_brier_by_calibrator": {
+      "platt": 0.06645650019675306,
+      "isotonic": 0.06649438712968485
+    }
+  },
+  "oof_file_sha256": "7633793a199c5d70fe2cf7433711c71373ac66372e8b0a4c5c68912b800a776c",
+  "cv_vs_v2_blend": {
+    "lean_cv_roc_auc_mean": 0.7806800592574923,
+    "v2_blend_cv_roc_auc_mean": 0.7832249963245312,
+    "paired_fold_differences_lean_minus_blend": {
+      "per_fold": [
+        -0.0032744120060934634,
+        -0.0018787943092162251,
+        -0.002390433484443122,
+        -0.002670002835523988,
+        -0.0025110426999173097
+      ],
+      "mean": -0.0025449370670388217,
+      "sd": 0.0005041184117130932,
+      "n_folds_positive": 0
+    }
+  },
+  "decision_rule": "Recommend the lean model for production if its test ROC-AUC is within 0.002 of the blend (simpler, one library, calibrated); otherwise say the blend ranks better and name the cost.",
+  "runtime_seconds": 500.5
+}
