@@ -12,7 +12,7 @@ git tag.
   credit scores, with Platt-calibrated probabilities. `lean_v2.py` chooses it by CV and
   writes `reports/lean_protocol.json` before it scores the test part (a second look at
   the same part). Also added: scorecard points and score bands, reason codes for each
-  declined applicant, PSI and CSI, fairness and adverse impact ratios at the cutoff, a
+  declined applicant, [PSI](docs/glossary.md#psi) and CSI, fairness and adverse impact ratios at the cutoff, a
   cutoff table for decline rates 5% to 40%, and `docs/model_card.md` under the
   headings of OSFI Guideline E-23.
 
