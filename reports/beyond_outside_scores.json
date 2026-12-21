@@ -1,0 +1,187 @@
+{
+  "note": "Post-hoc analysis, not model selection. The chosen version 2 model is unchanged.",
+  "written_at_utc": "2026-12-21T09:33:25+00:00",
+  "cv_scheme": "5-fold CV on the train part, folds from seed 42, one LightGBM seed (42)",
+  "full_model_cv_stored_seed_42": 0.7818512590461568,
+  "full_model_test_roc_auc_stored": 0.789157474567186,
+  "full_test_scores": "v2_scores_test.parquet, three seeds averaged; arms a, b are one seed",
+  "cv": {
+    "a": {
+      "cv_roc_auc_mean": 0.7217620213660118,
+      "cv_roc_auc_sd": 0.00421762908407114,
+      "fold_roc_auc": [
+        0.7198233144891442,
+        0.7269196582511953,
+        0.7195133786276948,
+        0.7254760833053828,
+        0.7170776721566422
+      ],
+      "best_iteration": [
+        32,
+        22,
+        59,
+        28,
+        56
+      ],
+      "n_trees_refit": 32,
+      "n_features": 9
+    },
+    "a, tuned settings": {
+      "cv_roc_auc_mean": 0.7198846835217344,
+      "cv_roc_auc_sd": 0.004532549469455173,
+      "fold_roc_auc": [
+        0.71700176248726,
+        0.7246522485415121,
+        0.7181160316068977,
+        0.7247256798414322,
+        0.7149276951315697
+      ],
+      "best_iteration": [
+        104,
+        110,
+        110,
+        104,
+        117
+      ],
+      "n_trees_refit": 110,
+      "n_features": 9
+    },
+    "b": {
+      "cv_roc_auc_mean": 0.7545880895929431,
+      "cv_roc_auc_sd": 0.003966325169883825,
+      "fold_roc_auc": [
+        0.7585685853703177,
+        0.754154709402941,
+        0.7561748049090524,
+        0.7559707944408692,
+        0.7480715538415351
+      ],
+      "best_iteration": [
+        973,
+        992,
+        1221,
+        1123,
+        1130
+      ],
+      "n_trees_refit": 1123,
+      "n_features": 319
+    },
+    "full v2 lightgbm": {
+      "cv_roc_auc_mean": 0.7818512590461568,
+      "cv_roc_auc_sd": 0.004894309640098295,
+      "fold_roc_auc": [
+        0.7829783575676197,
+        0.7852380633738292,
+        0.7815432829840326,
+        0.7858366662662852,
+        0.7736599250390174
+      ],
+      "best_iteration": [
+        1055,
+        1025,
+        857,
+        1097,
+        1185
+      ],
+      "n_trees_refit": 1055,
+      "n_features": 328
+    },
+    "d": {
+      "cv_roc_auc_mean": 0.7161452878200392,
+      "cv_roc_auc_sd": 0.004750206998457458,
+      "fold_roc_auc": [
+        0.7116972607543353,
+        0.7220113540098378,
+        0.7149134254820199,
+        0.7202071586972455,
+        0.7118972401567571
+      ]
+    }
+  },
+  "test": {
+    "arms": {
+      "a": {
+        "roc_auc": 0.72633027036295,
+        "ci": {
+          "lo": 0.7187286330958086,
+          "hi": 0.7338180198536276
+        }
+      },
+      "a, tuned settings": {
+        "roc_auc": 0.7250579234164427,
+        "ci": {
+          "lo": 0.7174397515262136,
+          "hi": 0.7327059737133059
+        }
+      },
+      "b": {
+        "roc_auc": 0.7620002937538964,
+        "ci": {
+          "lo": 0.7552123944946956,
+          "hi": 0.7684463744604356
+        }
+      },
+      "d": {
+        "roc_auc": 0.7224474929159391,
+        "ci": {
+          "lo": 0.7151283909524115,
+          "hi": 0.7298845490706126
+        }
+      },
+      "full v2 lightgbm": {
+        "roc_auc": 0.7891574763483762,
+        "ci": {
+          "lo": 0.7826922570377769,
+          "hi": 0.7950978207584921
+        }
+      }
+    },
+    "differences": {
+      "full v2 lightgbm minus a": {
+        "diff": 0.06282720598542624,
+        "ci": {
+          "lo": 0.05778542055284204,
+          "hi": 0.06787430546109754
+        },
+        "share_of_resamples_above_zero": 1.0
+      },
+      "full v2 lightgbm minus a, tuned settings": {
+        "diff": 0.06409955293193348,
+        "ci": {
+          "lo": 0.059061492875897625,
+          "hi": 0.06911608725053747
+        },
+        "share_of_resamples_above_zero": 1.0
+      },
+      "full v2 lightgbm minus b": {
+        "diff": 0.027157182594479745,
+        "ci": {
+          "lo": 0.023045070720609923,
+          "hi": 0.030848125998685062
+        },
+        "share_of_resamples_above_zero": 1.0
+      },
+      "full v2 lightgbm minus d": {
+        "diff": 0.06670998343243706,
+        "ci": {
+          "lo": 0.06114104186539149,
+          "hi": 0.07216487552078807
+        },
+        "share_of_resamples_above_zero": 1.0
+      }
+    }
+  },
+  "n_outside_features": 9,
+  "outside_features": [
+    "num__EXT_SOURCE_1",
+    "num__EXT_SOURCE_2",
+    "num__EXT_SOURCE_3",
+    "APP_EXT_MEAN",
+    "APP_EXT_MIN",
+    "APP_EXT_MAX",
+    "APP_EXT_STD",
+    "APP_EXT_PRODUCT",
+    "APP_EXT_N_MISSING"
+  ],
+  "runtime_seconds": 903
+}

@@ -28,6 +28,12 @@ one line by hand, add the comment `<!-- not-a-claim -->` to it.
 | Five random splits, per seed (logistic ROC-AUC, LightGBM ROC-AUC, gap, isotonic ECE; seeds 42, 1, 2, 3, 4) | 0.752; 0.769; 0.016; 0.0027; 0.749; 0.766; 0.017; 0.0018; 0.746; 0.766; 0.020; 0.0033; 0.750; 0.770; 0.020; 0.0030; 0.740; 0.760; 0.020; 0.0024 | `reports/split_check.json#per_seed` | `python -m credit_risk_scorecard.split_check` |
 | LightGBM ROC-AUC over the five splits (mean, SD, min, max), the gap range and the recall range | 0.766; 0.004; 0.760; 0.770; 0.016; 0.020; 0.524; 0.541 | `reports/split_check.json#spread` | `python -m credit_risk_scorecard.split_check` |
 | Isotonic PR-AUC after calibration | 0.244 | `reports/metrics.json#calibration.isotonic.pr_auc` | `make eval` |
+| Outside-score LightGBM and logistic regression test ROC-AUC, with 95% interval for the LightGBM | 0.726; 0.719 to 0.734; 0.722 | `reports/beyond_outside_scores.json#test.arms` | `python -m credit_risk_scorecard.beyond_outside_scores` |
+| Full v2 LightGBM test ROC-AUC (rounded) | 0.789 | `reports/beyond_outside_scores.json#test.arms` | `python -m credit_risk_scorecard.beyond_outside_scores` |
+| Paired test ROC-AUC difference, full v2 LightGBM minus outside-score LightGBM, with 95% interval | 0.0628; 0.0578 to 0.0679 | `reports/beyond_outside_scores.json#test.differences` | `python -m credit_risk_scorecard.beyond_outside_scores` |
+| Test ROC-AUC without any outside score or feature built from them, with 95% interval | 0.762; 0.755 to 0.768 | `reports/beyond_outside_scores.json#test.arms` | `python -m credit_risk_scorecard.beyond_outside_scores` |
+| Paired test ROC-AUC difference, full v2 LightGBM minus the model without outside scores, with 95% interval | 0.0272; 0.0230 to 0.0308 | `reports/beyond_outside_scores.json#test.differences` | `python -m credit_risk_scorecard.beyond_outside_scores` |
+| CV ROC-AUC on the train part, one seed (outside scores alone, logistic regression, without outside scores, full model) | 0.7218; 0.7161; 0.7546; 0.7819 | `reports/beyond_outside_scores.json#cv` | `python -m credit_risk_scorecard.beyond_outside_scores` |
 | Observed default rate on test | 8.07%; 0.0807 | `reports/metrics.json#calibration.observed_default_rate_test` | `make eval` |
 | Operating point (threshold, precision, recall, flag rate) | 0.600; 22.0%; 0.2197; 53.2%; 0.5317; 19.5%; 0.1954 | `reports/metrics.json#operating_point` | `make eval` |
 | Threshold table | 0.30; 0.40; 0.50; 0.60; 0.70; 0.118; 0.897; 0.142; 0.800; 0.175; 0.685; 0.220; 0.532; 0.281; 0.341; 0.614; 0.455; 0.316; 0.196; 0.098 | `reports/metrics.json#threshold_table` | `make eval` |
@@ -86,7 +92,7 @@ one line by hand, add the comment `<!-- not-a-claim -->` to it.
 | Decision differences, v2 blend minus current, with paired 95% intervals (recall; default rate among approved; loss on approved loans) | 0.0161; 0.0072 to 0.0249; -0.0017; -0.0026 to -0.0009; -18,005,806; -30,394,115 to -5,582,735 | `reports/v2_decision.json#v2 blend minus current` | `python -m credit_risk_scorecard.final_v2` |
 | Loss implied by outcomes on approved loans, LGD 45%, current then v2 blend | 600,424,146; 582,418,340 | `reports/v2_decision.json#realised_loss_on_approved` | `python -m credit_risk_scorecard.final_v2` |
 | Calibration on the test part, isotonic fitted on train out-of-fold scores (current then v2 blend: Brier, ECE; v2 blend mean predicted PD, observed rate) | 0.0664; 0.0014; 0.0656; 0.0025; 0.0822; 0.0807 | `reports/v2_final.json#calibration_isotonic_fitted_on_train_oof` | `python -m credit_risk_scorecard.final_v2` |
-| Ranks of the version 2 weaknesses in `docs/whats_weak.md` | 23; 25; 26; 27 | `docs/whats_weak.md` | none, written by hand |
+| Ranks of the version 2 weaknesses in `docs/whats_weak.md` | 23; 25; 26; 27; 28 | `docs/whats_weak.md` | none, written by hand |
 
 Numbers not traced above are marked `<!-- not-a-claim -->` in place, for one of three
 reasons:

@@ -104,6 +104,10 @@ What it means for lending decisions, at the same rule as before (decline the ris
 
 How the choice was locked: the model, its settings and the blend weight were written to [reports/v2_protocol.json](reports/v2_protocol.json) in commit `0e8ac7f`, before the test part was scored. See [ADR 0006](docs/decisions/0006-lock-the-model-before-scoring-the-test-set.md). The numbers above come from [reports/v2_final.json](reports/v2_final.json) and [reports/v2_decision.json](reports/v2_decision.json).
 
+#### How much the model adds beyond the outside credit scores
+
+The three outside credit scores and the six features built from them reach a test ROC-AUC of 0.726 (0.719 to 0.734) in a small LightGBM, and a logistic regression on their average reaches 0.722. The full v2 LightGBM adds 0.0628 on top of the small LightGBM (paired interval 0.0578 to 0.0679). Without any outside score or feature built from them, the same model still reaches 0.762 (0.755 to 0.768), so the outside scores are worth 0.0272 of the full model's ROC-AUC (0.0230 to 0.0308). These test numbers are a check made after the model was chosen, not a basis for choosing. Cross-validation on the train part, with one LightGBM seed, gives 0.7218 for the outside scores alone, 0.7161 for the logistic regression, 0.7546 without the outside scores and 0.7819 for the full model ([reports/beyond_outside_scores.json](reports/beyond_outside_scores.json)).
+
 ### Ranking
 
 | Model | ROC-AUC | 95% interval | [PR-AUC](docs/glossary.md#pr-auc) | 95% interval |
