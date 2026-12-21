@@ -1,0 +1,183 @@
+{
+  "test_rows": 61503,
+  "roc_auc": {
+    "roc_auc": 0.7883051964052589,
+    "ci": {
+      "lo": 0.7814562044635858,
+      "hi": 0.794560940412646
+    }
+  },
+  "pr_auc": 0.282045700536028,
+  "v2_blend_roc_auc": {
+    "roc_auc": 0.7901535001261262,
+    "ci": {
+      "lo": 0.7838746375028829,
+      "hi": 0.7961619195148126
+    }
+  },
+  "difference_lean_minus_blend": {
+    "diff": -0.0018483037208673059,
+    "ci": {
+      "lo": -0.0032046662160473945,
+      "hi": -0.0003976097375256671
+    },
+    "share_of_resamples_above_zero": 0.007
+  },
+  "n_boot": 1000,
+  "calibration": {
+    "brier": 0.0658438072921445,
+    "ece": 0.003509254160152321,
+    "mean_pd": 0.08274323434513019,
+    "observed_default_rate": 0.08072776937710356,
+    "raw_ece_before_calibration": 0.28364850718551154
+  },
+  "decision": {
+    "operating_point": "decline the riskiest 20%; cutoff from the calibration part",
+    "threshold": 0.12873489010702321,
+    "decline_share": 0.1967221111165309,
+    "recall": 0.5647532729103726,
+    "precision_declined": 0.2317546904702868,
+    "default_rate_approved": 0.04374139745769573,
+    "accuracy": 0.8137326634473115,
+    "balanced_accuracy": 0.7001752851516383,
+    "accuracy_approve_everyone": 0.9192722306228964,
+    "default_rate_all": 0.08072776937710356
+  },
+  "expected_loss": {
+    "threshold": 0.12873489010702321,
+    "lgd": 0.45,
+    "approved_share": 0.8032778888834691,
+    "approved_exposure": 30525165378.0,
+    "el_raw_pd": 632910662.2839524,
+    "el_calibrated_pd": 632910662.2839524,
+    "loss_implied_by_outcomes": 590276714.8499999
+  },
+  "stability": {
+    "kind": "split-to-split check on random parts of one table, not an out-of-time test",
+    "score_psi_train_oof_vs_test": 0.00200800417160728,
+    "score_psi_train_insample_vs_test": 0.000480042989202004,
+    "score_status": "stable",
+    "csi_top10_by_gain": [
+      {
+        "feature": "EXT_SOURCE_2",
+        "csi": 0.0001764096109452835,
+        "status": "stable"
+      },
+      {
+        "feature": "EXT_SOURCE_3",
+        "csi": 0.00037613994712917327,
+        "status": "stable"
+      },
+      {
+        "feature": "ANNUITY_CREDIT_RATIO",
+        "csi": 0.00019406914839417304,
+        "status": "stable"
+      },
+      {
+        "feature": "EXT_SOURCE_1",
+        "csi": 5.901542299342621e-05,
+        "status": "stable"
+      },
+      {
+        "feature": "DAYS_EMPLOYED",
+        "csi": 0.00014992433463022325,
+        "status": "stable"
+      },
+      {
+        "feature": "DAYS_BIRTH",
+        "csi": 0.00011782648048646737,
+        "status": "stable"
+      },
+      {
+        "feature": "PREVR_RATE_APPROVED_MEAN",
+        "csi": 0.0001771644658621176,
+        "status": "stable"
+      },
+      {
+        "feature": "BUR_DAYS_SINCE_LATEST",
+        "csi": 0.0003081608683632312,
+        "status": "stable"
+      },
+      {
+        "feature": "PREV_GRANTED_TO_ASKED",
+        "csi": 0.00028013429501360266,
+        "status": "stable"
+      },
+      {
+        "feature": "PREVR_RATE_APPROVED_MAX",
+        "csi": 0.00021960318808142944,
+        "status": "stable"
+      }
+    ]
+  },
+  "importance": {
+    "family_gain_share": {
+      "application": 0.6354030640091628,
+      "recent_history": 0.1095095018500557,
+      "history_bureau": 0.08701709662095615,
+      "history_previous": 0.07035517554523468,
+      "credit_card": 0.051682788804480614,
+      "history_inst": 0.04603237317010953
+    },
+    "top10": [
+      {
+        "feature": "EXT_SOURCE_2",
+        "family": "application",
+        "gain_share": 0.09171596772217622
+      },
+      {
+        "feature": "EXT_SOURCE_3",
+        "family": "application",
+        "gain_share": 0.08440369688396011
+      },
+      {
+        "feature": "ANNUITY_CREDIT_RATIO",
+        "family": "application",
+        "gain_share": 0.04272712335820558
+      },
+      {
+        "feature": "EXT_SOURCE_1",
+        "family": "application",
+        "gain_share": 0.031038015144974968
+      },
+      {
+        "feature": "DAYS_EMPLOYED",
+        "family": "application",
+        "gain_share": 0.02878751819509166
+      },
+      {
+        "feature": "DAYS_BIRTH",
+        "family": "application",
+        "gain_share": 0.027639118908322973
+      },
+      {
+        "feature": "PREVR_RATE_APPROVED_MEAN",
+        "family": "recent_history",
+        "gain_share": 0.025075267320716414
+      },
+      {
+        "feature": "BUR_DAYS_SINCE_LATEST",
+        "family": "history_bureau",
+        "gain_share": 0.019362130939327534
+      },
+      {
+        "feature": "PREV_GRANTED_TO_ASKED",
+        "family": "history_previous",
+        "gain_share": 0.017423257351370562
+      },
+      {
+        "feature": "PREVR_RATE_APPROVED_MAX",
+        "family": "recent_history",
+        "gain_share": 0.017248219396474918
+      }
+    ],
+    "n_features": 291,
+    "n_features_with_gain": 238
+  },
+  "n_features": 291,
+  "n_estimators": 962,
+  "protocol_sha256": "23089166f0996825dd52ecb715206c87bc753116e2326da5206399dd440a4860",
+  "scored_at_utc": "2026-12-21T16:48:40+00:00",
+  "declined_with_reasons": 12099,
+  "runtime_seconds": 180.1
+}

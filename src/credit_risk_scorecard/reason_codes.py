@@ -139,7 +139,7 @@ def humanize(name: str) -> str:
 
 def label_for(name: str) -> str:
     """The plain-English label of a numeric feature."""
-    return LABELS.get(bare(name), humanize(name))
+    return LABELS.get(bare(name)) or CATEGORY_LABELS.get(bare(name)) or humanize(name)
 
 
 def split_category(name: str) -> tuple[str, str] | None:
@@ -234,6 +234,8 @@ def scorecard_reasons(
                 break
             idx = int(bin_index[r, j])
             where = bin_labels[j][idx] if idx >= 0 else "not on file"
+            if where.upper() == "MISSING":
+                where = "not on file"
             lost = round(float(loss[r, j]), 1)
             picks.append((features[j], f"{label_for(features[j])}: {where} (lost {lost} points)"))
         out.append(picks)

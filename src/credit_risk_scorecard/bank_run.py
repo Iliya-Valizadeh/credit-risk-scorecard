@@ -70,6 +70,12 @@ def fairness_long(fair: dict[str, dict[str, pd.DataFrame]]) -> pd.DataFrame:
     return pd.concat(frames)[cols].reset_index(drop=True)
 
 
+def records(table: pd.DataFrame, decimals: int = 4) -> list[dict[str, Any]]:
+    """A table as a list of rows for json, numbers rounded and numpy types made plain."""
+    out = json.loads(table.round(decimals).to_json(orient="records"))
+    return list(out)
+
+
 def scorecard_reason_frame(
     sc: WoEScorecard,
     X: pd.DataFrame,
@@ -155,10 +161,15 @@ def main(  # pragma: no cover
     out = {
         **summary,
         "n_features_scorecard": len(sc.selected),
-        "score_bands": {"n_bands": int(len(bands)), "monotone": True},
+        "score_bands": records(bands, 4),
         "scorecard_stability": {
             "score_psi_train_vs_test": ST.score_psi(pts_tr, pts_te),
             "note": "split-to-split check, not an out-of-time test",
+        },
+        "cutoff": {name: records(t, 4) for name, t in tables["cutoff"].items()},
+        "fairness": {
+            model: {dim: records(t, 4) for dim, t in dims.items()}
+            for model, dims in tables["fairness"].items()
         },
         "declined_with_reasons_scorecard": int(declined.sum()),
     }

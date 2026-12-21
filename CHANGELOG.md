@@ -8,6 +8,14 @@ git tag.
 
 ### Added
 
+- Lean champion (2026-12-21): one LightGBM on 291 features, monotone in the three outside
+  credit scores, with Platt-calibrated probabilities. `lean_v2.py` chooses it by CV and
+  writes `reports/lean_protocol.json` before it scores the test part (a second look at
+  the same part). Also added: scorecard points and score bands, reason codes for each
+  declined applicant, PSI and CSI, fairness and adverse impact ratios at the cutoff, a
+  cutoff table for decline rates 5% to 40%, and `docs/model_card.md` under the
+  headings of OSFI Guideline E-23.
+
 - Version 2 (2026-12-21): five new feature families, a LightGBM tuned on the train part,
   a CatBoost model and a blend of the two. `tune_v2.py` chooses the model by
   cross-validation and writes `reports/v2_protocol.json`, which was committed before

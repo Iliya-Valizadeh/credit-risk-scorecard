@@ -8,6 +8,7 @@ from credit_risk_scorecard import reason_codes as RC
 def test_labels_and_fallbacks() -> None:
     assert RC.label_for("num__EXT_SOURCE_2") == "Outside credit score 2"
     assert RC.label_for("num__SOME_NEW_FEATURE") == "Some new feature"
+    assert RC.label_for("NAME_EDUCATION_TYPE") == "Education"
     assert RC.bare("cat__X_y") == "X_y"
     assert RC.humanize("num__A_B") == "A b"
 
@@ -60,8 +61,9 @@ def test_scorecard_reasons_rank_by_points_lost() -> None:
     points = np.array([[10.0, 5.0, 9.0], [10.0, 10.0, 10.0]])
     best = np.array([10.0, 10.0, 10.0])
     labels = [["a0", "a1"], ["b0", "b1"], ["c0", "c1"]]
+    labels[2][1] = "MISSING"
     idx = np.array([[0, -1, 1], [0, 0, 0]])
     out = RC.scorecard_reasons(points, best, ["EXT_SOURCE_2", "B", "C"], labels, idx, k=3)
     assert out[0][0][0] == "B" and "not on file" in out[0][0][1] and "lost 5.0" in out[0][0][1]
-    assert out[0][1][1].startswith("C: c1")
+    assert out[0][1][1].startswith("C: not on file")
     assert len(out[0]) == 2 and out[1] == []

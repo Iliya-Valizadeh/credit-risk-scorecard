@@ -38,3 +38,8 @@ def test_scorecard_reasons_and_summary(applicants: pd.DataFrame) -> None:
     assert s["roc_auc"]["scorecard"] == s["roc_auc"]["champion"]
     assert s["gap_champion_minus_scorecard"]["diff"] == 0
     assert s["scaling"] == {"pdo": 20.0, "base_points": 600.0, "base_odds_good_to_bad": 50.0}
+
+
+def test_records_are_plain_rounded_rows() -> None:
+    r = R.records(pd.DataFrame({"a": [1.23456789, 2.0], "g": ["x", "y"]}), 3)
+    assert r == [{"a": 1.235, "g": "x"}, {"a": 2.0, "g": "y"}]
