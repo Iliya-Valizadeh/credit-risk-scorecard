@@ -130,7 +130,7 @@ The paired difference, lean minus blend, is -0.0018 (-0.0032 to -0.0004). The le
 
 Before the Platt map the lean model's ECE was 0.2836, because class weighting inflates the raw probabilities. After it, the mean predicted default rate is 0.0827 against 0.0807 observed. The lean model is not better calibrated than the blend or the scorecard on ECE.
 
-Which to run in production: the lean model. The rule I wrote before scoring was to prefer it if it lands within 0.002 of the blend, and it does. It is one library, its outside-score behaviour can be read and checked, its reason codes come straight from TreeSHAP, and its calibration is two parameters. The blend stays the better ranker by 0.0018, which is the price.
+Which one I would choose: the lean model. This is a choice between models in a study. None of them is ready for real lending, because the age check still fails (see [MODEL_CARD.md](MODEL_CARD.md)). The rule I wrote before scoring was to prefer it if it lands within 0.002 of the blend, and it does. It is one library, its outside-score behaviour can be read and checked, its reason codes come straight from TreeSHAP, and its calibration is two parameters. The blend stays the better ranker by 0.0018, which is the price.
 
 Test ROC-AUC sits about 0.007 above CV for every arm (v2 LightGBM: CV 0.7826, test 0.789). Each CV model trains on 4 of 5 parts of the train part and the final model on all of it, and the test interval is about 0.006 either side. I did not prove that this explains the whole gap. <!-- not-a-claim -->
 
