@@ -179,3 +179,15 @@ def test_main_writes_the_scorecard_reports(
     iv = pd.read_csv(tmp_path / "woe_iv_psi.csv")
     assert len(iv) == m["n_candidate_features"]
     assert "random_state=" in capsys.readouterr().out
+
+
+def test_feature_points_add_up_to_the_score_and_never_beat_the_best(
+    applicants: pd.DataFrame,
+) -> None:
+    sc, _, X_te, _ = _fit(applicants)
+    pts = sc.feature_points(X_te)
+    assert pts.shape == (len(X_te), len(sc.selected))
+    assert np.allclose(pts.sum(axis=1), sc.score(X_te))
+    best = sc.best_points()
+    assert best.shape == (len(sc.selected),)
+    assert (pts <= best[None, :] + 1e-9).all()
