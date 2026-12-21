@@ -113,6 +113,17 @@ CATEGORY_LABELS: dict[str, str] = {
 }
 
 FIXED_VALUE_TEXT = "counted against this application"
+# These columns count days back from the application, so a more negative value means a
+# longer time. The text flips the comparison for them.
+NEGATIVE_DAYS = frozenset(
+    {
+        "DAYS_BIRTH",
+        "DAYS_EMPLOYED",
+        "DAYS_REGISTRATION",
+        "DAYS_ID_PUBLISH",
+        "DAYS_LAST_PHONE_CHANGE",
+    }
+)
 
 
 def bare(name: str) -> str:
@@ -151,6 +162,8 @@ def describe(name: str, value: float, median: float) -> str:
     label = label_for(name)
     if np.isnan(value):
         return f"{label} is not on file"
+    if bare(name) in NEGATIVE_DAYS:
+        value, median = -value, -median
     if value > median:
         return f"{label} is higher than for the typical applicant"
     if value < median:

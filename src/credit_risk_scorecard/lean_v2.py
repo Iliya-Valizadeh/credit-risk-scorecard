@@ -467,7 +467,46 @@ def main_score(  # pragma: no cover
     return result
 
 
+def main_reasons(  # pragma: no cover
+    data_dir: Path = DATA_DIR,
+    out_dir: Path = V.FEATURES_DIR,
+    reports: Path = M.REPORTS_DIR,
+) -> pd.DataFrame:
+    """Rewrite the reason codes from the locked model without scoring anything new.
+
+    Refits the locked LightGBM, checks that it gives the saved test scores (so it is the
+    same model), and writes reports/reason_codes_lightgbm.csv for the declined applicants.
+    """
+    protocol = json.loads((reports / PROTOCOL_NAME).read_text(encoding="utf-8"))
+    saved = V.read_table(out_dir / "lean_scores_test.parquet")
+    df = pd.read_csv(data_dir / "application_train.csv")
+    parts = M.split(df)
+    (X_tr, y_tr), (X_cal, _), (X_te, _) = parts
+    mats, cur_names = FV.history_matrices(parts, A.history_cache(data_dir, out_dir))
+    blocks = [[m] for m in mats]
+    for fam in LEAN_FAMILIES:
+        table = V.read_family(fam, out_dir)
+        for j, part in enumerate((X_tr, X_cal, X_te)):
+            blocks[j].append(V.attach(part[A.ID_COL], table).to_numpy(dtype=np.float32))
+    names = cur_names + [c for f in LEAN_FAMILIES for c in V.read_family(f, out_dir).columns[1:]]
+    if T.feature_hash(names) != protocol["features"]["sha256_of_ordered_names"]:
+        raise LeanProtocolError("the feature list differs from the one in the protocol")
+    Xtr, _, Xte = (np.hstack(b) for b in blocks)
+    booster = fit_lean(Xtr, y_tr.to_numpy(), names, protocol)
+    raw = np.asarray(booster.predict(Xte))
+    if not np.allclose(raw, saved["lean_raw"].to_numpy(), atol=1e-6):
+        raise LeanProtocolError("the refit does not reproduce the saved test scores")
+    pd_te = saved["lean_pd"].to_numpy()
+    cal = V.read_table(out_dir / "lean_scores_cal.parquet")
+    declined = pd_te >= decline_cutoff(cal["lean_pd"].to_numpy())
+    reasons = reason_codes_for(
+        booster, Xte, X_te[A.ID_COL].to_numpy(), pd_te, declined, names, np.nanmedian(Xtr, axis=0)
+    )
+    reasons.to_csv(reports / "reason_codes_lightgbm.csv", index=False)
+    return reasons
+
+
 if __name__ == "__main__":  # pragma: no cover
     import sys
 
-    {"choose": main_choose, "score": main_score}[sys.argv[1]]()
+    {"choose": main_choose, "score": main_score, "reasons": main_reasons}[sys.argv[1]]()

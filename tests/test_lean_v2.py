@@ -20,7 +20,7 @@ CFG = {
     "reg_lambda": 1, "reg_alpha": 0,
 }  # fmt: skip
 NAMES = ["num__EXT_SOURCE_1", "num__EXT_SOURCE_2", "num__EXT_SOURCE_3", "num__OTHER"]
-TWO = {
+TWO: dict[str, dict[str, Any]] = {
     "lean": {"monotone": False, "colsample_bytree": None},
     "lean monotone": {"monotone": True, "colsample_bytree": 0.9},
 }
