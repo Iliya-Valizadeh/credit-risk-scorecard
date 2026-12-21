@@ -42,6 +42,7 @@ from . import evaluate as E
 from . import features as F
 from . import features_v2 as V
 from . import history as H
+from . import history_check as HC
 from . import model as M
 from . import tune_v2 as T
 from .calibrate import CALIBRATORS
@@ -336,6 +337,17 @@ def fit_base(
     return out[0], out[1]
 
 
+def history_matrices(
+    parts: tuple[Any, Any, Any], history: list[pd.DataFrame]
+) -> tuple[list[np.ndarray], list[str]]:
+    """Application columns plus history tables, preprocessed: train, calibration, test."""
+    frames = [H.add_history(p[0], history) for p in parts]
+    pre = F.build_preprocessor(frames[0])
+    out = [pre.fit_transform(frames[0]).astype(np.float32)]
+    out += [pre.transform(f).astype(np.float32) for f in frames[1:]]
+    return out, [str(n) for n in pre.get_feature_names_out()]
+
+
 def main(
     data_dir: Path = DATA_DIR,
     out_dir: Path = V.FEATURES_DIR,
@@ -351,7 +363,8 @@ def main(
     ]
     print(f"[start] free RAM {A.free_ram_mb()} MB", flush=True)
 
-    parts = M.split(pd.read_csv(data_dir / "application_train.csv"))
+    df = pd.read_csv(data_dir / "application_train.csv")
+    parts = M.split(df)
     (X_tr, y_tr), (X_cal, y_cal), (X_te, y_te) = parts
     y = y_tr.to_numpy()
     scores_cal: dict[str, np.ndarray] = {}
@@ -360,18 +373,16 @@ def main(
     scores_cal["base"], scores_te["base"] = fit_base(parts)
     print("[base] scored", flush=True)
 
-    history = A.history_cache(data_dir, out_dir)
-    frames = [H.add_history(p, history) for p in (X_tr, X_cal, X_te)]
-    pre = F.build_preprocessor(frames[0])
-    cur = [pre.fit_transform(frames[0]).astype(np.float32)]
-    cur += [pre.transform(f).astype(np.float32) for f in frames[1:]]
-    cur_names = [str(n) for n in pre.get_feature_names_out()]
-    del frames
+    # "current" is the arm history_check.py already scored. It is refitted by that code, on
+    # the raw frame with the history tables joined before the split, so that the column
+    # order and every setting match and it reproduces the committed number.
+    exact = {g: H.history_table(g, data_dir) for g in H.GROUPS}
+    f = HC.fit_arm(df, exact, HC.ARMS[HC.UNTUNED], tuned)
+    if not f["test_index"].equals(X_te.index):
+        raise ProtocolError("current has a different test part from the other arms")
+    scores_cal["current"], scores_te["current"] = f["p_cal"], f["p_te"]
+    del f, exact, df
     gc.collect()
-    model = M.train_boosted(cur[0], y_tr, params={**tuned, "n_jobs": T.THREADS})
-    scores_cal["current"] = model.predict_proba(cur[1])[:, 1]
-    scores_te["current"] = model.predict_proba(cur[2])[:, 1]
-    del model
     print("[current] scored", flush=True)
 
     arms = expected_json["arms"]
@@ -385,6 +396,7 @@ def main(
     )
     print(f"[reproduction] ok {reproduction}", flush=True)
 
+    cur, cur_names = history_matrices(parts, A.history_cache(data_dir, out_dir))
     fam_cols: dict[str, list[str]] = {}
     mats = [[m] for m in cur]
     for fam in V.FAMILIES:
@@ -476,5 +488,58 @@ def main(
     return final
 
 
+DECISION_NAME = "v2_decision.json"
+
+
+def decision_differences(
+    out_dir: Path = V.FEATURES_DIR,
+    reports: Path = M.REPORTS_DIR,
+    n_boot: int = N_BOOT,
+    first: str = "current",
+    second: str = "v2 blend",
+) -> dict[str, Any]:
+    """Write reports/v2_decision.json: `second` minus `first` at the 20% decline rule.
+
+    Reads the saved scores (v2_scores_cal.parquet, v2_scores_test.parquet), so nothing is
+    refitted and the test part is not scored again. The threshold of each arm comes from
+    its calibration-part scores, as in main().
+    """
+    cal = V.read_table(out_dir / "v2_scores_cal.parquet")
+    te = V.read_table(out_dir / "v2_scores_test.parquet")
+    y = te[TARGET].to_numpy()
+    ead = te["AMT_CREDIT"].to_numpy(dtype=np.float64)
+    thr = {k: float(np.quantile(cal[k], 1 - M.FLAG_RATE)) for k in (first, second)}
+    m = {k: decision_metrics(y, te[k].to_numpy(), thr[k]) for k in thr}
+    ci = decision_bootstrap(
+        y, ead, (te[first].to_numpy(), thr[first]), (te[second].to_numpy(), thr[second]), n_boot
+    )
+    point = {
+        k: m[second][k] - m[first][k]
+        for k in ("recall", "default_rate_approved", "precision_declined", "accuracy",
+                  "balanced_accuracy")
+    }  # fmt: skip
+    loss = {
+        k: float((y * 0.45 * ead)[te[k].to_numpy() < thr[k]].sum()) for k in thr
+    }  # realised loss on approved loans, LGD 45% as in expected_loss.py
+    point["realised_loss"] = loss[second] - loss[first]
+    out = {
+        "operating_point": f"decline the riskiest {M.FLAG_RATE:.0%}; thresholds from the "
+        "calibration part",
+        "test_rows": int(len(y)),
+        "defaulters_in_test": int(y.sum()),
+        "arms": m,
+        "realised_loss_on_approved": loss,
+        f"{second} minus {first}": {
+            k: {"diff": point[k], **ci[k]} if k in ci else {"diff": point[k]} for k in point
+        },
+        "defaulters_caught_per_1000": {k: 1000 * m[k]["recall"] for k in m},
+        "defaults_per_1000_approved": {k: 1000 * m[k]["default_rate_approved"] for k in m},
+        "n_boot": n_boot,
+    }
+    (reports / DECISION_NAME).write_text(json.dumps(out, indent=2), encoding="utf-8")
+    return out
+
+
 if __name__ == "__main__":
     main()
+    decision_differences()

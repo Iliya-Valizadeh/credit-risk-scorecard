@@ -1,0 +1,68 @@
+{
+  "operating_point": "decline the riskiest 20%; thresholds from the calibration part",
+  "test_rows": 61503,
+  "defaulters_in_test": 4965,
+  "arms": {
+    "current": {
+      "threshold": 0.5967572331428528,
+      "decline_share": 0.1979090450872315,
+      "recall": 0.5502517623363545,
+      "precision_declined": 0.22444955635885638,
+      "default_rate_approved": 0.04526565445662971,
+      "accuracy": 0.810204380274133,
+      "balanced_accuracy": 0.6916422064715131,
+      "accuracy_approve_everyone": 0.9192722306228964,
+      "default_rate_all": 0.08072776937710356
+    },
+    "v2 blend": {
+      "threshold": 0.8053735494613647,
+      "decline_share": 0.19590914264344828,
+      "recall": 0.5663645518630412,
+      "precision_declined": 0.23338036351564445,
+      "default_rate_approved": 0.04353540664051442,
+      "accuracy": 0.8148057818317805,
+      "balanced_accuracy": 0.701493853985219,
+      "accuracy_approve_everyone": 0.9192722306228964,
+      "default_rate_all": 0.08072776937710356
+    }
+  },
+  "realised_loss_on_approved": {
+    "current": 600424145.7750001,
+    "v2 blend": 582418339.875
+  },
+  "v2 blend minus current": {
+    "recall": {
+      "diff": 0.01611278952668671,
+      "lo": 0.007221231434949277,
+      "hi": 0.024920480937478222
+    },
+    "default_rate_approved": {
+      "diff": -0.0017302478161152907,
+      "lo": -0.0025760653627993637,
+      "hi": -0.0008640152521273107
+    },
+    "precision_declined": {
+      "diff": 0.008930807156788068
+    },
+    "accuracy": {
+      "diff": 0.004601401557647544
+    },
+    "balanced_accuracy": {
+      "diff": 0.00985164751370593
+    },
+    "realised_loss": {
+      "diff": -18005805.900000095,
+      "lo": -30394114.582500048,
+      "hi": -5582735.358749913
+    }
+  },
+  "defaulters_caught_per_1000": {
+    "current": 550.2517623363545,
+    "v2 blend": 566.3645518630412
+  },
+  "defaults_per_1000_approved": {
+    "current": 45.26565445662971,
+    "v2 blend": 43.53540664051442
+  },
+  "n_boot": 1000
+}

@@ -10,7 +10,7 @@ DOCS := README.md CLAIMS.md CHANGELOG.md $(wildcard MODEL_CARD.md DATASHEET.md) 
 	docs/eval_plan.md docs/whats_weak.md docs/glossary.md docs/ml_test_score.md \
 	docs/tutorial.md docs/reference.md docs/explanation.md docs/how-to docs/decisions
 
-.PHONY: setup lint test eval eval-extra eval-history eval-torch demo check-docs all
+.PHONY: setup lint test eval eval-extra eval-history eval-v2 score-v2 eval-torch demo check-docs all
 
 setup:
 	uv sync
@@ -59,6 +59,18 @@ eval-history:
 	fi
 	$(RUN) python -m $(PKG).history_tuning
 	$(RUN) python -m $(PKG).history_check
+
+# Version 2, in the order that keeps the test part clean. The first command chooses the
+# model by cross-validation on the train part and writes reports/v2_protocol.json. Commit
+# that file before running the second command, which scores the test part once and
+# refuses to run if the protocol is missing or reports/v2_final.json already exists.
+# Needs the features built by features_v2.py in data/features/. Takes about 2 hours.
+eval-v2:
+	$(RUN) python -m $(PKG).tune_v2
+	@echo "Commit reports/v2_protocol.json now, then run: make score-v2"
+
+score-v2:
+	$(RUN) python -m $(PKG).final_v2
 
 eval-torch:
 	@if [ ! -f "$(DATA)" ]; then \

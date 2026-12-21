@@ -168,3 +168,12 @@ def test_main_scores_once_and_refuses_a_second_run(tmp_path: Path) -> None:
     assert (out_dir / "v2_scores_test.parquet").exists()
     with pytest.raises(FV.ProtocolError, match="scored once"):
         FV.main(data, out_dir, reports, n_boot=10)
+    d = FV.decision_differences(out_dir, reports, n_boot=20)
+    diff = d["v2 blend minus current"]
+    assert d["test_rows"] == 180 and set(d["arms"]) == {"current", "v2 blend"}
+    assert diff["recall"]["diff"] == pytest.approx(
+        d["arms"]["v2 blend"]["recall"] - d["arms"]["current"]["recall"]
+    )
+    assert diff["recall"]["lo"] <= diff["recall"]["hi"] and "lo" not in diff["accuracy"]
+    assert d["defaulters_caught_per_1000"]["current"] == 1000 * d["arms"]["current"]["recall"]
+    assert json.loads((reports / FV.DECISION_NAME).read_text(encoding="utf-8")) == d
