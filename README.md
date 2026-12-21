@@ -51,6 +51,59 @@ probabilities did. The class weighting used in training caused that, so this ste
 a side effect of a choice made in this project. Training without the weighting shows how
 much of the step that was: see [Without class weighting](#without-class-weighting).
 
+### Version 2
+
+On the test part, the version 2 blend scored 0.790 [ROC-AUC](docs/glossary.md#roc-auc) (95% interval 0.784 to 0.796). The model before it, the tuned history model, scored 0.782 (0.775 to 0.788). The paired difference is 0.0086 (0.0062 to 0.0108), measured on the same resampled test rows.
+
+Version 2 adds five feature families to the history model (ratios of the application columns, monthly status of other lenders' credits, past-due days on point-of-sale and cash loans, credit-card use, and the last year of instalments and earlier decisions), for 328 features. It uses a LightGBM tuned on the train part (3 seeds averaged), a CatBoost model on the same features, and a rank average of the two with weight 0.7 on LightGBM. Every choice was made by 5-fold cross-validation on the train part. The test part was scored once, after the choice was written down.
+
+| Arm | Test ROC-AUC | 95% interval | [PR-AUC](docs/glossary.md#pr-auc) | CV ROC-AUC on the train part |
+|---|---|---|---|---|
+| base (application columns only) | 0.769 | 0.762 to 0.775 | 0.254 | n/a |
+| current (history, tuned) | 0.782 | 0.775 to 0.788 | 0.270 | 0.7730 |
+| v2 LightGBM | 0.789 | 0.783 to 0.795 | 0.285 | 0.7826 |
+| v2 blend | 0.790 | 0.784 to 0.796 | 0.288 | 0.7832 |
+
+| Paired difference on the test part | ROC-AUC | 95% interval |
+|---|---|---|
+| v2 blend minus current | 0.0086 | 0.0062 to 0.0108 |
+| v2 blend minus base | 0.0214 | 0.0179 to 0.0248 |
+| v2 LightGBM minus current | 0.0076 | 0.0051 to 0.0098 |
+| v2 blend minus v2 LightGBM | 0.0010 | 0.0005 to 0.0015 |
+
+The blend adds a second model for a gain of 0.0010 over LightGBM alone. That gain is small but its interval is above zero, and it was also positive in 4 of the 5 CV folds. LightGBM alone is the simpler choice if the extra model is not worth running.
+
+Why it lifted. In the cross-validated ablation, dropping the credit-card features from the full set lowered CV ROC-AUC by 0.0013, and dropping the last-year features lowered it by 0.0025. Dropping the application ratios, the monthly status of other lenders' credits or the point-of-sale and cash features changed it by 0.0001, 0.0005 and 0.0001 (upward), which is within the noise of the folds. Card balances and the recent past are information that the older history tables averaged away. That is a likely reason, not a tested one.
+
+Gain, which counts how much each feature helped the splits, tells a different story and should not be read as the lift. Of the total gain in the v2 LightGBM, the application columns hold 0.378, the application ratios 0.266 and the last-year features 0.103. The ratios hold so much because they restate the outside credit scores that the model already had. Dropping them costs nothing in CV. The 10 features with the most gain, in plain words, with their share of the total:
+
+1. Average of the three outside credit scores, 0.056
+2. Lowest of the three, 0.048
+3. Highest of the three, 0.048
+4. Outside credit score 2, 0.036
+5. Average rough interest rate on the applicant's earlier approved applications, 0.031
+6. Outside credit score 3, 0.030
+7. Loan amount divided by the instalment, in months, 0.027
+8. Product of the three outside credit scores, 0.024
+9. Instalment divided by loan amount, 0.021
+10. Days employed as a share of age, 0.017
+
+What it means for lending decisions, at the same rule as before (decline the riskiest 20% of applicants, threshold set on the [calibration](docs/glossary.md#calibration) part). The 61,503 test applicants include 4,965 who had payment difficulties.
+
+| Model | Share declined | Recall | Precision among declined | Default rate among approved | Accuracy | Balanced accuracy |
+|---|---|---|---|---|---|---|
+| current | 0.198 | 0.550 | 0.224 | 0.0453 | 0.810 | 0.692 |
+| v2 blend | 0.196 | 0.566 | 0.233 | 0.0435 | 0.815 | 0.701 |
+| approve everyone | 0 | 0 | n/a | 0.0807 | 0.919 | n/a |
+
+- The v2 blend declined 566 of every 1,000 applicants who went on to have payment difficulties, against 550 for current. The paired interval for the recall difference of 0.0161 is 0.0072 to 0.0249.
+- Among approved loans, 43.5 in every 1,000 had payment difficulties, against 45.3. The default-rate difference of -0.0017 has a paired interval of -0.0026 to -0.0009.
+- Accuracy misleads at this default rate. Approving everyone is right for 0.919 of applicants, higher than either model at 0.810 and 0.815, yet it catches no one. Recall and the default rate among approved loans say what the decline rule is for.
+- The loss implied by the outcomes on approved loans, with the same assumed 45% loss given default as before, was 600,424,146 for current and 582,418,340 for the v2 blend, in the data's own currency. The difference of -18,005,806 has a paired interval of -30,394,115 to -5,582,735.
+- [Calibration](docs/glossary.md#calibration), with [isotonic regression](docs/glossary.md#isotonic-regression) fitted on the train out-of-fold scores and applied to the test part: Brier 0.0664 for current and 0.0656 for the v2 blend, [ECE](docs/glossary.md#ece) 0.0014 and 0.0025. The blend is slightly worse on ECE, and its mean predicted default rate is 0.0822 against 0.0807 observed.
+
+How the choice was locked: the model, its settings and the blend weight were written to [reports/v2_protocol.json](reports/v2_protocol.json) in commit `0e8ac7f`, before the test part was scored. See [ADR 0006](docs/decisions/0006-lock-the-model-before-scoring-the-test-set.md). The numbers above come from [reports/v2_final.json](reports/v2_final.json) and [reports/v2_decision.json](reports/v2_decision.json).
+
 ### Ranking
 
 | Model | ROC-AUC | 95% interval | [PR-AUC](docs/glossary.md#pr-auc) | 95% interval |
@@ -518,7 +571,7 @@ Also worth knowing: there are no SQL features built yet (`sql/features.sql` hold
 commented example).
 Earlier versions of this README said there was a SQL feature pipeline. There isn't
 one yet. Missing values are imputed without a flag saying they were missing, which
-credit data often needs. The full ranked list of 22 weaknesses, including the smaller ones, is in <!-- not-a-claim -->
+credit data often needs. The full ranked list of 27 weaknesses, including the smaller ones, is in <!-- not-a-claim -->
 [docs/whats_weak.md](docs/whats_weak.md). The model shouldn't be used for pricing,
 collections or any real lending decision; see [MODEL_CARD.md](MODEL_CARD.md) and
 [reports/model_risk_writeup.md](reports/model_risk_writeup.md).

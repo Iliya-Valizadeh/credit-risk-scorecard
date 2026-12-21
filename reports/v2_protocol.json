@@ -1,0 +1,209 @@
+{
+  "status": "test set not yet scored",
+  "written_at_utc": "2026-12-21T08:29:46+00:00",
+  "code_commit": "979f89e5fb7638386907b88635c7f8c055e9416e",
+  "selection_data": "5-fold CV on the train part only (184,506 rows), folds from seed 42",
+  "lightgbm": {
+    "config": {
+      "learning_rate": 0.02,
+      "num_leaves": 47,
+      "min_child_samples": 200,
+      "colsample_bytree": 0.1,
+      "subsample": 0.7,
+      "reg_lambda": 20,
+      "reg_alpha": 1,
+      "subsample_freq": 1
+    },
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "n_estimators_for_refit": 1030,
+    "n_estimators_rule": "median best iteration over all folds and seeds"
+  },
+  "catboost": {
+    "depth": 6,
+    "learning_rate": 0.05,
+    "iterations": 3000,
+    "od_wait": 100,
+    "learning_rate_raised_to_0.08": false,
+    "n_estimators_for_refit": 1195,
+    "n_estimators_rule": "median best iteration over the 5 folds",
+    "auto_class_weights": null,
+    "seed": 42
+  },
+  "blend": {
+    "method": "rank average, weight on LightGBM",
+    "weight_lgbm": 0.7,
+    "weight_catboost": 0.3,
+    "rank_reference": "ECDF of each model's out-of-fold predictions on the train part"
+  },
+  "features": {
+    "n_features": 328,
+    "sha256_of_ordered_names": "6da54dede713c7501cf69e44a37f21b4f93958bd3267ea3873aef167374eda15"
+  },
+  "oof_files_sha256": {
+    "current": "2bd6f81137d25c66ec39eb38fcba5a276c002a2c410db4cc870b0ef7814b65dc",
+    "lgbm": "80bbaf1c21181e3bc618f2575a5d1529894f7a09891288cf096e581f01323d66",
+    "catboost": "6ad822292edef5769155ce68a00d09dc5f896675604033e38dee58fac004d236"
+  },
+  "cv_results": {
+    "current": {
+      "fold_roc_auc": [
+        0.771970409419108,
+        0.7771682302026574,
+        0.7747178780441335,
+        0.7750413696140261,
+        0.7662086544573488
+      ],
+      "cv_roc_auc_mean": 0.7730213083474547,
+      "cv_roc_auc_sd": 0.004232983543362893,
+      "best_iteration": [
+        679,
+        768,
+        905,
+        957,
+        828
+      ]
+    },
+    "lgbm_v2_tuned": {
+      "fold_roc_auc": [
+        0.783981270617836,
+        0.7857304009183717,
+        0.7825874215433987,
+        0.7863371430526825,
+        0.7742825003489731
+      ],
+      "cv_roc_auc_mean": 0.7825837472962525,
+      "cv_roc_auc_sd": 0.004869630235863926,
+      "roc_auc_oof": 0.78250649385459,
+      "seeds": [
+        {
+          "seed": 42,
+          "cv_roc_auc_mean": 0.7818512590461568
+        },
+        {
+          "seed": 43,
+          "cv_roc_auc_mean": 0.7811142125986883
+        },
+        {
+          "seed": 44,
+          "cv_roc_auc_mean": 0.7816187922991966
+        }
+      ],
+      "best_iteration_by_seed": [
+        [
+          1055,
+          1025,
+          857,
+          1097,
+          1185
+        ],
+        [
+          1200,
+          1161,
+          807,
+          919,
+          1008
+        ],
+        [
+          1284,
+          1222,
+          988,
+          1030,
+          891
+        ]
+      ],
+      "n_estimators": 1030
+    },
+    "catboost_v2": {
+      "aborted": false,
+      "fold_roc_auc": [
+        0.7817611883841312,
+        0.781762493300835,
+        0.7805190051643663,
+        0.7810914536298039,
+        0.7734512734712233
+      ],
+      "cv_roc_auc_mean": 0.779717082790072,
+      "cv_roc_auc_sd": 0.0035409890199234653,
+      "roc_auc_oof": 0.7796925383249009,
+      "best_iteration": [
+        1413,
+        1044,
+        1245,
+        1122,
+        1195
+      ],
+      "n_estimators": 1195,
+      "fold_seconds": [
+        167.8,
+        125.4,
+        147.5,
+        135.7,
+        140.3
+      ],
+      "learning_rate": 0.05,
+      "learning_rate_raised": false
+    },
+    "blend": {
+      "weight_lgbm": 0.7,
+      "fold_roc_auc": [
+        0.78490914652328,
+        0.7860807346688499,
+        0.7834528629241433,
+        0.7862266819132232,
+        0.7754555555931593
+      ],
+      "cv_roc_auc_mean": 0.7832249963245312,
+      "cv_roc_auc_sd": 0.004483800068637065,
+      "roc_auc_oof": 0.7831764564821232
+    }
+  },
+  "paired_fold_differences": {
+    "blend_minus_current": {
+      "per_fold": [
+        0.012938737104172038,
+        0.008912504466192517,
+        0.008734984880009788,
+        0.011185312299197059,
+        0.009246901135810504
+      ],
+      "mean": 0.010203687977076381,
+      "sd": 0.0018154727168933518,
+      "n_folds_positive": 5
+    },
+    "lgbm_v2_minus_current": {
+      "per_fold": [
+        0.012010861198727962,
+        0.008562170715714301,
+        0.007869543499265164,
+        0.011295773438656398,
+        0.008073845891624298
+      ],
+      "mean": 0.009562438948797625,
+      "sd": 0.0019417492628243669,
+      "n_folds_positive": 5
+    },
+    "blend_minus_lgbm_v2": {
+      "per_fold": [
+        0.0009278759054440755,
+        0.0003503337504782156,
+        0.0008654413807446248,
+        -0.00011046113945933911,
+        0.0011730552441862052
+      ],
+      "mean": 0.0006412490282787564,
+      "sd": 0.0005159784162235191,
+      "n_folds_positive": 4
+    }
+  },
+  "arms_to_score_once": [
+    "base",
+    "current",
+    "v2 lightgbm",
+    "v2 blend"
+  ],
+  "note": "The test part and the calibration part have not been read for version 2."
+}

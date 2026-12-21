@@ -23,3 +23,7 @@ build/
 *.egg-info/
 .ipynb_checkpoints/
 .env
+
+# v2 features
+data/features/
+.duckdb_tmp/

@@ -8,6 +8,13 @@ git tag.
 
 ### Added
 
+- Version 2 (2026-12-21): five new feature families, a LightGBM tuned on the train part,
+  a CatBoost model and a blend of the two. `tune_v2.py` chooses the model by
+  cross-validation and writes `reports/v2_protocol.json`, which was committed before
+  `final_v2.py` scored the test part once. The blend scored 0.790 [ROC-AUC](docs/glossary.md#roc-auc) on
+  the test part, against 0.782 for the model before it. `make eval-v2` and `make score-v2`
+  run the two steps. See [ADR 0006](docs/decisions/0006-lock-the-model-before-scoring-the-test-set.md).
+
 - `history.py` and `history_check.py`: credit-history features from the bureau, previous
   application and installments tables, and an ablation on the same split. All three
   groups together raise [ROC-AUC](docs/glossary.md#roc-auc) by a small amount, and each
