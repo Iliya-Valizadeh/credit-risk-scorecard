@@ -15,6 +15,7 @@ from credit_risk_scorecard import features_full as FF
 from credit_risk_scorecard import features_v2 as V
 from credit_risk_scorecard import finalists as Z
 from credit_risk_scorecard import full_history as H
+from credit_risk_scorecard import tune_v2 as T
 from credit_risk_scorecard.new_families import NEW_FAMILIES
 
 CONFIGS: dict[str, dict[str, Any]] = {
@@ -94,3 +95,53 @@ def test_saved_scores_must_match_the_people_and_the_model(
         Z.load_refit(tmp_path, X[100:200], (ids[0], ids[1], ids[1]))
     with pytest.raises(H.FullProtocolError, match="scores differently"):
         Z.load_refit(tmp_path, X[200:300], ids)
+
+
+def _ablation() -> dict[str, Any]:
+    names = ["a", "b", "c", "d"]
+    return {
+        "kept_families": ["rates"], "dropped_families": ["cross_ratios"],
+        "pruning": {"kept": False}, "n_selected_features": 4, "selected_features": names,
+        "feature_hash": T.feature_hash(names),
+    }  # fmt: skip
+
+
+def test_lock_writes_a_protocol_that_a_changed_file_breaks(
+    data: tuple[np.ndarray, np.ndarray, np.ndarray], tmp_path: Path
+) -> None:
+    X, y, fold = data
+    rng = np.random.default_rng(3)
+    a, b = X[:, 0] + rng.normal(0, 0.5, 900), X[:, 0] + rng.normal(0, 0.5, 900)
+    results = {
+        k: Z.summary(k, {}, y, o, fold, (1,), [5, 6, 7]) for k, o in (("lgbm", a), ("xgboost", b))
+    }
+    p = Z.lock(results, _ablation(), y, np.arange(900), fold, tmp_path, tmp_path / "reports")
+    assert p["trained_with"] == "finalists" and p["models"]["lgbm"]["n_estimators_for_refit"] == 6
+    assert 0 < p["blend"]["weights"]["lgbm"] < 1 and "network" not in p["models"]
+    assert H.load_protocol(tmp_path / "reports", tmp_path)["blend"] == p["blend"]
+    T.save_oof(np.arange(900), y, fold, b.astype(np.float32), tmp_path / H.OOF_FILES["lgbm"])
+    with pytest.raises(H.FullProtocolError, match="changed"):
+        H.load_protocol(tmp_path / "reports", tmp_path)
+    (tmp_path / "reports" / H.FINAL_NAME).write_text("{}", encoding="utf-8")
+    with pytest.raises(H.FullProtocolError, match="already scored"):
+        Z.lock(results, _ablation(), y, np.arange(900), fold, tmp_path, tmp_path / "reports")
+
+
+def test_lock_keeps_one_model_when_the_blend_does_not_help(
+    data: tuple[np.ndarray, np.ndarray, np.ndarray], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    X, y, fold = data
+    noise = np.random.default_rng(4).normal(size=900)
+    results = {
+        k: Z.summary(k, {}, y, o, fold, (1,), [5])
+        for k, o in (("lgbm", X[:, 0]), ("xgboost", noise))
+    }
+    real = H.search_blend_weights
+
+    def worse(y: np.ndarray, oofs: Any, fold: np.ndarray, step: float) -> dict[str, Any]:
+        out = real(y, oofs, fold, step)
+        return {**out, "cv_roc_auc_mean": 0.0} if len(oofs) > 1 else out
+
+    monkeypatch.setattr(H, "search_blend_weights", worse)
+    p = Z.lock(results, _ablation(), y, np.arange(900), fold, tmp_path, tmp_path / "reports")
+    assert p["blend"]["weights"] == {"lgbm": 1.0, "xgboost": 0.0}

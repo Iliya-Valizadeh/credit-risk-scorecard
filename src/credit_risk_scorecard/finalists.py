@@ -24,7 +24,9 @@ from sklearn.metrics import roc_auc_score
 
 from . import features_full as FF
 from . import full_history as H
+from . import lean_v2 as L
 from . import model as M
+from . import tune_v2 as T
 from .config import DATA_DIR
 from .new_families import NEW_FAMILIES
 
@@ -189,6 +191,59 @@ def refit(
         first = model if first is None else first
         gc.collect()
     return [o.astype(np.float32) for o in out], gain, first
+
+
+def lock(
+    results: dict[str, dict[str, Any]],
+    ablation: dict[str, Any],
+    y: np.ndarray,
+    ids: np.ndarray,
+    fold: np.ndarray,
+    out_dir: Path,
+    reports: Path,
+    v2_protocol: dict[str, Any] | None = None,
+    step: float = 0.1,
+) -> dict[str, Any]:
+    """Fix the blend, the calibrator and every setting in writing, before any test score.
+
+    A blend of all models has to beat the best single model on average. If it does not,
+    the single model is locked.
+    """
+    if (reports / H.FINAL_NAME).exists():
+        raise H.FullProtocolError("the test part is already scored, so nothing can be locked")
+    for kind, r in results.items():
+        T.save_oof(ids, y, fold, r["oof"], out_dir / H.OOF_FILES[kind])
+    oofs = {k: r["oof"].astype(np.float64) for k, r in results.items()}
+    blend = H.search_blend_weights(y, oofs, fold, step=step)
+    best = max(results, key=lambda k: results[k]["cv_roc_auc_mean"])
+    if blend["cv_roc_auc_mean"] <= results[best]["cv_roc_auc_mean"]:
+        blend = H.search_blend_weights(y, {best: oofs[best]}, fold, step=1.0)
+        blend["weights"] = {k: float(k == best) for k in results}
+    cv = {k: {n: v for n, v in r.items() if n != "oof"} for k, r in results.items()}
+    cv["blend"] = {k: v for k, v in blend.items() if k != "oof"}
+    tuning = {
+        "n_rows": int(len(y)),
+        "n_features": ablation["n_selected_features"],
+        "weighted": False,
+        "cv": cv,
+        "paired": {
+            f"blend_minus_{k}": T.paired_diff(blend["fold_roc_auc"], r["fold_roc_auc"])
+            for k, r in results.items()
+        },
+        "weights": blend["weights"],
+        "calibrator": L.choose_calibrator(blend["oof"].astype(np.float64), y, fold),
+        "feature_hash": ablation["feature_hash"],
+    }
+    protocol = H.build_protocol(ablation, tuning, out_dir, v2_protocol=v2_protocol)
+    protocol["trained_with"] = "finalists"
+    reports.mkdir(exist_ok=True)
+    for name, body in (
+        (H.ABLATION_NAME, ablation),
+        (H.TUNING_NAME, tuning),
+        (H.PROTOCOL_NAME, protocol),
+    ):
+        (reports / name).write_text(json.dumps(body, indent=2), encoding="utf-8")
+    return protocol
 
 
 def save_matrices(path: Path, data_dir: Path = DATA_DIR, out_dir: Path = FF.FEATURES_DIR) -> int:
