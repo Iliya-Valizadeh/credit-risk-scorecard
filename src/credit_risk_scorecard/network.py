@@ -52,7 +52,8 @@ class Inputs:
 
 def _net(n_in: int, cfg: dict[str, Any]) -> torch.nn.Sequential:
     w, d = int(cfg["width"]), float(cfg["dropout"])
-    layers: list[torch.nn.Module] = []
+    # Hiding some inputs at random stops the network from leaning on a few strong columns.
+    layers: list[torch.nn.Module] = [torch.nn.Dropout(float(cfg.get("input_dropout", 0.0)))]
     for a, b in ((n_in, w), (w, w // 2), (w // 2, w // 8)):
         layers += [torch.nn.Linear(a, b), torch.nn.BatchNorm1d(b), torch.nn.SiLU()]
         layers += [torch.nn.Dropout(d)]
