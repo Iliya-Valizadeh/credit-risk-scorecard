@@ -119,6 +119,18 @@ one line by hand, add the comment `<!-- not-a-claim -->` to it.
 | LC24. Rule for preferring the lean model: within this much test ROC-AUC of the blend | 0.002 | `src/credit_risk_scorecard/lean_v2.py` | none, set in code |
 | LC25. Upper ages of the middle age bands | 44; 59 | `src/credit_risk_scorecard/fairness.py` | none, set in code |
 | Ranks of the version 2 weaknesses in `docs/whats_weak.md` | 23; 25; 26; 27; 28; 29; 30; 31; 32; 33; 34 | `docs/whats_weak.md` | none, written by hand |
+| Full-history test ROC-AUC with 95% interval (scorecard, version 2, full history) | 0.743; 0.736 to 0.750; 0.790; 0.784 to 0.796; 0.802; 0.796 to 0.808 | `reports/full_final.json#arms` | `make score-full` |
+| Full history minus version 2, paired ROC-AUC difference on the test part | 0.0119; 0.0094 to 0.0144 | `reports/full_final.json#differences` | `make score-full` |
+| Full history then version 2 at the 20% decline rule: share of later trouble found, trouble among approved loans | 59.7%; 56.6%; 4.06%; 4.35% | `reports/full_final.json#decision` | `make score-full` |
+| Full history average predicted risk and real rate | 8.1%; 8.1% | `reports/full_final.json#calibration` | `make score-full` |
+| Full-history feature count | 877 | `reports/full_final.json#n_features` | `make score-full` |
+| Practice ROC-AUC of the full-history blend and the version 2 blend | 0.7972; 0.7832 | `reports/full_protocol.json#cv_vs_v2_blend` | `make score-full` |
+| Quick check against full runs: groups, times faster | 7; 31 | `reports/feature_search.json#against_full_runs` | `make feature-search` |
+| Full history, each model alone and the blend: test ROC-AUC with 95% interval (LightGBM, random splits, XGBoost, network, blend) | 0.8015; 0.7952 to 0.8071; 0.8009; 0.7947 to 0.8067; 0.8017; 0.7953 to 0.8073; 0.7945; 0.7878 to 0.8005; 0.8021; 0.7958 to 0.8077 | `reports/full_final.json#arms` | `make score-full` |
+| Full history blend weights (LightGBM, random splits, XGBoost, network) | 40%; 10%; 30%; 20% | `reports/full_protocol.json#blend` | `make score-full` |
+| Full history blend minus one LightGBM, then one LightGBM minus version 2, on the test part | 0.0005; 0.0000 to 0.0011; 0.0113 | `reports/full_final.json#differences` | `make score-full` |
+| Full history calibration on the test part (Brier, ECE) | 0.0647; 0.0038 | `reports/full_final.json#calibration` | `make score-full` |
+| Full history approval ratios at the 20% cutoff: men against women, ages 20 to 29 against the best-treated band, scorecard for the same ages | 0.907; 0.726 (73%); 0.601 | `reports/full_bank_report.json#fairness` | `make score-full` |
 
 Numbers not traced above are marked `<!-- not-a-claim -->` in place, for one of three
 reasons:

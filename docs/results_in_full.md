@@ -1,8 +1,31 @@
 # Results in full
 
 Every check behind the headline in the [README](../README.md), in the order it was done.
-The newest model comes first in the README. This page keeps the earlier models and the
-checks on them.
+The newest model comes first. The earlier models and the checks on them follow.
+
+## Full loan history
+
+The newest model. Its settings and weights were chosen on the train part and committed in
+`68ff044` before the test part was scored.
+
+| Model | Weight | Test ROC-AUC | 95% interval |
+|---|---|---|---|
+| LightGBM | 40% | 0.8015 | 0.7952 to 0.8071 |
+| LightGBM with random splits | 10% | 0.8009 | 0.7947 to 0.8067 |
+| XGBoost | 30% | 0.8017 | 0.7953 to 0.8073 |
+| Small PyTorch network | 20% | 0.7945 | 0.7878 to 0.8005 |
+| Blend | 100% | 0.8021 | 0.7958 to 0.8077 |
+
+- The blend beats one LightGBM by 0.0005 (paired interval 0.0000 to 0.0011). One LightGBM beats
+  version 2 by 0.0113, so nearly all of the gain comes from the features.
+- In practice on the train part the blend scored 0.7972 and version 2 scored 0.7832.
+- After [calibration](glossary.md#calibration) the [Brier score](glossary.md#brier-score) is 0.0647 and the [ECE](glossary.md#ece) is 0.0038.
+- At the 20% cutoff the ratio of approval rates is 0.907 for men against women. It is 0.726 for
+  ages 20 to 29 against the best-treated age band. That is below the 0.8 line. The scorecard's
+  ratio for the same group is 0.601.
+- Scoring past loans one by one follows an idea from the
+  [17th place contest solution](https://github.com/NoxMoon/home-credit-default-risk). The quick check builds on FeatureBoost from the
+  [OpenFE paper](https://arxiv.org/abs/2211.12507).
 
 ## First models
 

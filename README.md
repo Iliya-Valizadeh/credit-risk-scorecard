@@ -6,12 +6,11 @@ Credit data.
 
 ## In plain words
 
-This project scores loan applicants for the risk that they miss payments. The raw
-score was much too high for everyone. It said the average applicant had a 40% chance
-of missing payments, when the real rate is 8%. That came from how the model was
-trained: it gave extra weight to the few people who missed payments. A second step
-fixes the score. The project also checks whether declines fall unevenly across gender
-and age.
+This project scores loan applicants for the risk that they miss payments. The newest model
+reads each person's whole loan history. It ranks risk better than every version I built
+before it. I saved my final choice in public before I looked at the test results, so
+anyone can check that I didn't pick it after the fact. The project also checks
+if the scores match the real rate and if declines fall unevenly across gender and age.
 
 ## Try it
 
@@ -27,7 +26,54 @@ does not. To see the decision view, run `make eval` once, then
 
 ## Result
 
-RESULT_GOES_HERE
+The newest model ranks risk better than every earlier version here. Its test
+[ROC-AUC](docs/glossary.md#roc-auc) is 0.802. I chose it on the train part, saved the choice in commit
+`68ff044`, and only then scored the test part, once.
+
+| Model | Test ROC-AUC | 95% interval |
+|---|---|---|
+| Bank-style points scorecard, application form only | 0.743 | 0.736 to 0.750 |
+| LightGBM, application form only | 0.769 | 0.762 to 0.775 |
+| Loan history added, tuned | 0.782 | 0.775 to 0.788 |
+| Version 2 | 0.790 | 0.784 to 0.796 |
+| Full loan history | 0.802 | 0.796 to 0.808 |
+
+The gain over version 2 is 0.0119, with a paired 95% interval of 0.0094 to 0.0144.
+
+What that means for lending, if the riskiest 20% of applicants are declined:
+
+- It finds 59.7% of the people who later had payment trouble. Version 2 found 56.6%.
+- Only 4.06% of the approved loans had trouble. With version 2 it was 4.35%.
+- The average predicted risk is 8.1%. The real rate is 8.1%.
+
+How I got there:
+
+- I built 877 features in DuckDB from all seven tables in the data. One group works out the
+  interest rate hidden in the loan amount and the monthly payment.
+- I wrote a [quick check](src/credit_risk_scorecard/quick_check.py) that tells me in seconds if a new
+  group of features is worth keeping. On 7 groups it gave the same order as the slow way and
+  was 31 times faster.
+- The final score blends LightGBM, LightGBM with random splits, XGBoost and a small PyTorch
+  network. My laptop is too small to train them all, so they train on a
+  [free Kaggle machine](cloud/README.md).
+
+What to know before you trust it:
+
+- The blend is only 0.0005 better than one LightGBM on its own. A bank would probably pick
+  the single model because it is easier to explain.
+- The earlier versions were scored on the same test part, so a fresh one would be better proof.
+- The lender may have set the interest rate after judging the person. A model used before
+  that point would not have it.
+- People aged 20 to 29 are approved less often. Their approval rate is 73% of the rate for the
+  best-treated age group, and 80% is the common line for a closer look.
+
+![Raw score against calibrated probability, compared with the observed default rate](reports/figures/calibration.png)
+
+The chart is from the first model. Its raw score said the average applicant had a 40% chance
+of missing payments, when the real rate is 8%. The [calibrated](docs/glossary.md#calibration) score fixed that.
+
+Every earlier model and check is in [results in full](docs/results_in_full.md). It covers the
+[baseline](docs/glossary.md#baseline), fairness by gender and age, reasons for a decline and the scorecard points.
 
 ## How I worked
 
