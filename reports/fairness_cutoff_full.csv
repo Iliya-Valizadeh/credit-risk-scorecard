@@ -1,0 +1,13 @@
+model,dimension,group,n,approval_rate,default_rate,default_rate_approved,adverse_impact_ratio,below_four_fifths
+full_champion,gender,F,40345,0.8286,0.0696,0.0361,1.0,False
+full_champion,gender,M,21158,0.7518,0.102,0.05,0.9074,False
+full_champion,age_band,20-29,8975,0.6676,0.1151,0.0507,0.7258,True
+full_champion,age_band,30-44,24664,0.7749,0.0896,0.0418,0.8424,False
+full_champion,age_band,45-59,20778,0.8525,0.0665,0.0382,0.9268,False
+full_champion,age_band,60+,7086,0.9198,0.0481,0.0345,1.0,False
+scorecard,gender,F,40345,0.8272,0.0696,0.045,1.0,False
+scorecard,gender,M,21158,0.7547,0.102,0.0631,0.9125,False
+scorecard,age_band,20-29,8975,0.5717,0.1151,0.0579,0.6011,True
+scorecard,age_band,30-44,24664,0.785,0.0896,0.0553,0.8255,False
+scorecard,age_band,45-59,20778,0.8715,0.0665,0.0475,0.9164,False
+scorecard,age_band,60+,7086,0.951,0.0481,0.0418,1.0,False

@@ -1,7 +1,9 @@
 # Model card, by the headings of OSFI Guideline E-23
 
 This card covers the lean champion (one calibrated LightGBM) and the [WoE](glossary.md#woe) scorecard that
-sits beside it as the bank benchmark. The v2 blend is the reference ranker. An older
+sits beside it as the bank benchmark. The v2 blend is the reference ranker. The newest model
+ranks better, and its numbers are in [results in full](results_in_full.md#full-loan-history).
+This card stays with the lean champion because one model is easier to explain. An older
 [model card](../MODEL_CARD.md) covers the application-only models.
 
 Every number here has a row in [CLAIMS.md](../CLAIMS.md). The row ids, such as LC4, are

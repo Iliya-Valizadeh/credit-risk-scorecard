@@ -1,0 +1,270 @@
+{
+  "train_rows": 184506,
+  "base_cv_roc_auc": 0.75681,
+  "checks": [
+    {
+      "group": "app_ratios",
+      "n_columns": 56,
+      "gain": 0.00205,
+      "fold_gain": [
+        0.00179,
+        0.00313,
+        0.0013,
+        0.00249,
+        0.00155
+      ],
+      "shuffled_gain": -0.0,
+      "verdict": "adds signal",
+      "seconds": 12.5
+    },
+    {
+      "group": "bureau_full",
+      "n_columns": 143,
+      "gain": 0.01144,
+      "fold_gain": [
+        0.01162,
+        0.00886,
+        0.01118,
+        0.01251,
+        0.01302
+      ],
+      "shuffled_gain": 2e-05,
+      "verdict": "adds signal",
+      "seconds": 33.2
+    },
+    {
+      "group": "previous_full",
+      "n_columns": 139,
+      "gain": 0.00712,
+      "fold_gain": [
+        0.00661,
+        0.00677,
+        0.0069,
+        0.00854,
+        0.00679
+      ],
+      "shuffled_gain": 7e-05,
+      "verdict": "adds signal",
+      "seconds": 27.0
+    },
+    {
+      "group": "installments",
+      "n_columns": 98,
+      "gain": 0.00605,
+      "fold_gain": [
+        0.00703,
+        0.00643,
+        0.00673,
+        0.00467,
+        0.00537
+      ],
+      "shuffled_gain": 4e-05,
+      "verdict": "adds signal",
+      "seconds": 21.9
+    },
+    {
+      "group": "pos_cash_full",
+      "n_columns": 50,
+      "gain": 0.00039,
+      "fold_gain": [
+        0.00034,
+        0.00062,
+        9e-05,
+        0.00052,
+        0.00037
+      ],
+      "shuffled_gain": -3e-05,
+      "verdict": "small, confirm with a full run",
+      "seconds": 9.8
+    },
+    {
+      "group": "credit_card",
+      "n_columns": 99,
+      "gain": 0.00115,
+      "fold_gain": [
+        0.00116,
+        0.00083,
+        0.00141,
+        0.00164,
+        0.0007
+      ],
+      "shuffled_gain": -2e-05,
+      "verdict": "adds signal",
+      "seconds": 15.3
+    },
+    {
+      "group": "cross_ratios",
+      "n_columns": 17,
+      "gain": 1e-05,
+      "fold_gain": [
+        7e-05,
+        -0.0002,
+        0.00012,
+        -7e-05,
+        0.00012
+      ],
+      "shuffled_gain": 7e-05,
+      "verdict": "adds nothing",
+      "seconds": 5.4
+    },
+    {
+      "group": "loan_prev, strict",
+      "n_columns": 8,
+      "gain": 0.00021,
+      "fold_gain": [
+        0.00017,
+        0.00015,
+        0.00037,
+        6e-05,
+        0.00031
+      ],
+      "shuffled_gain": 0.0,
+      "verdict": "small, confirm with a full run",
+      "seconds": 376.5
+    },
+    {
+      "group": "loan_prev",
+      "n_columns": 8,
+      "gain": 0.00021,
+      "fold_gain": [
+        0.00043,
+        9e-05,
+        7e-05,
+        0.00021,
+        0.00022
+      ],
+      "shuffled_gain": -5e-05,
+      "verdict": "small, confirm with a full run",
+      "seconds": 4.4
+    },
+    {
+      "group": "loan_bureau, strict",
+      "n_columns": 8,
+      "gain": -5e-05,
+      "fold_gain": [
+        -7e-05,
+        -1e-05,
+        -8e-05,
+        -9e-05,
+        2e-05
+      ],
+      "shuffled_gain": 0.0,
+      "verdict": "adds nothing",
+      "seconds": 275.7
+    },
+    {
+      "group": "loan_bureau",
+      "n_columns": 8,
+      "gain": -4e-05,
+      "fold_gain": [
+        -3e-05,
+        -3e-05,
+        -1e-05,
+        -0.00013,
+        -1e-05
+      ],
+      "shuffled_gain": 8e-05,
+      "verdict": "adds nothing",
+      "seconds": 3.6
+    },
+    {
+      "group": "rates",
+      "n_columns": 10,
+      "gain": 0.00029,
+      "fold_gain": [
+        0.00062,
+        -0.0002,
+        -5e-05,
+        6e-05,
+        0.00101
+      ],
+      "shuffled_gain": 7e-05,
+      "verdict": "small, confirm with a full run",
+      "seconds": 4.6
+    },
+    {
+      "group": "surprise",
+      "n_columns": 6,
+      "gain": 0.00035,
+      "fold_gain": [
+        0.00044,
+        6e-05,
+        0.00029,
+        0.0001,
+        0.00084
+      ],
+      "shuffled_gain": 4e-05,
+      "verdict": "small, confirm with a full run",
+      "seconds": 3.7
+    },
+    {
+      "group": "cohort history",
+      "n_columns": 2,
+      "gain": 0.00026,
+      "fold_gain": [
+        0.00012,
+        0.00038,
+        3e-05,
+        0.00028,
+        0.0005
+      ],
+      "shuffled_gain": -1e-05,
+      "verdict": "small, confirm with a full run",
+      "seconds": 3.3
+    },
+    {
+      "group": "cohort history, strict",
+      "n_columns": 2,
+      "gain": -2e-05,
+      "fold_gain": [
+        -1e-05,
+        3e-05,
+        -0.00012,
+        -1e-05,
+        4e-05
+      ],
+      "shuffled_gain": 0.0,
+      "verdict": "adds nothing",
+      "seconds": 4.4
+    }
+  ],
+  "against_full_runs": {
+    "groups": 7,
+    "correlation": 0.989,
+    "same_order": true,
+    "quick_seconds": 125.1,
+    "full_seconds": 3876.1,
+    "times_faster": 31.0,
+    "full": {
+      "app_ratios": {
+        "gain": 0.00141,
+        "seconds": 168.3
+      },
+      "bureau_full": {
+        "gain": 0.0115,
+        "seconds": 323.9
+      },
+      "previous_full": {
+        "gain": 0.00786,
+        "seconds": 542.0
+      },
+      "installments": {
+        "gain": 0.00773,
+        "seconds": 647.5
+      },
+      "pos_cash_full": {
+        "gain": 0.00031,
+        "seconds": 746.5
+      },
+      "credit_card": {
+        "gain": 0.0011,
+        "seconds": 730.6
+      },
+      "cross_ratios": {
+        "gain": -0.00013,
+        "seconds": 717.3
+      }
+    }
+  },
+  "note": "Practice folds of the train part. The test part is not read."
+}

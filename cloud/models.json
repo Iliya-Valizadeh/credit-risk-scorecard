@@ -1,0 +1,74 @@
+{
+  "dropped_groups": [
+    "cross_ratios"
+  ],
+  "models": {
+    "lgbm": {
+      "config": {
+        "learning_rate": 0.02,
+        "num_leaves": 31,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.15,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "reg_alpha": 1.0,
+        "reg_lambda": 5.0
+      },
+      "seeds": [
+        42,
+        43,
+        44
+      ]
+    },
+    "lgbm_et": {
+      "config": {
+        "learning_rate": 0.02,
+        "num_leaves": 31,
+        "min_child_samples": 100,
+        "colsample_bytree": 0.15,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "reg_alpha": 1.0,
+        "reg_lambda": 10.0,
+        "extra_trees": true
+      },
+      "seeds": [
+        42,
+        43
+      ]
+    },
+    "xgboost": {
+      "config": {
+        "learning_rate": 0.01,
+        "max_depth": 5,
+        "min_child_weight": 100,
+        "colsample_bytree": 0.1,
+        "subsample": 0.8,
+        "reg_alpha": 3.0,
+        "reg_lambda": 20.0
+      },
+      "seeds": [
+        42,
+        43,
+        44
+      ]
+    },
+    "network": {
+      "config": {
+        "width": 512,
+        "dropout": 0.4,
+        "learning_rate": 0.002,
+        "weight_decay": 0.02,
+        "epochs": 6,
+        "batch": 1024
+      },
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ]
+    }
+  }
+}
