@@ -100,9 +100,7 @@ def main() -> None:
         "enable_gpu": gpu,
         "enable_internet": True,
         "competition_sources": ["home-credit-default-risk"],
-        "kernel_sources": [f"{found.group(1)}/{TABLES}"]
-        if args.job in ("practice", "refit")
-        else [],
+        "kernel_sources": [f"{found.group(1)}/{TABLES}"] if needs_tables else [],
     }
     (out / "kernel-metadata.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     if args.dry_run:
