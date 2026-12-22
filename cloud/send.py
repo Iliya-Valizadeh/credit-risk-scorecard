@@ -1,6 +1,7 @@
 """Send a training job to a private Kaggle notebook.
 
     python cloud/send.py tables                        # build every column, needs 25 GB
+    python cloud/send.py practice --device cpu --models lgbm lgbm_et
     python cloud/send.py refit --device cpu --models lgbm lgbm_et
     python cloud/send.py refit --device cuda --models xgboost network
     python cloud/send.py contest --device cuda         # score the contest's test people
@@ -61,7 +62,7 @@ def script(job: str, values: dict[str, object]) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("job", choices=["tables", "refit", "contest"])
+    parser.add_argument("job", choices=["tables", "practice", "refit", "contest"])
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     parser.add_argument("--models", nargs="*", default=[])
     parser.add_argument("--dry-run", action="store_true", help="write the files, send nothing")
@@ -69,7 +70,12 @@ def main() -> None:
 
     values: dict[str, object] = {}
     slug = TABLES
-    if args.job != "tables":
+    if args.job == "practice":
+        plan = json.loads((HERE / "models.json").read_text(encoding="utf-8"))
+        chosen = {k: v for k, v in plan["models"].items() if k in args.models}
+        values = {**plan, "device": args.device, "models": chosen}
+        slug = f"credit-full-history-practice-{args.device}"
+    elif args.job != "tables":
         text = (ROOT / "reports" / "full_protocol.json").read_text(encoding="utf-8")
         values = settings(args.models, args.device, json.loads(text))
         slug = f"credit-full-history-{args.job}-{args.device}"
@@ -83,6 +89,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "run.py").write_text(script(args.job, values), encoding="utf-8")
     gpu = args.device == "cuda"
+    needs_tables = args.job in ("practice", "refit")
     meta = {
         "id": f"{found.group(1)}/{slug}",
         "title": slug.replace("-", " ").capitalize(),
@@ -93,7 +100,9 @@ def main() -> None:
         "enable_gpu": gpu,
         "enable_internet": True,
         "competition_sources": ["home-credit-default-risk"],
-        "kernel_sources": [f"{found.group(1)}/{TABLES}"] if args.job == "refit" else [],
+        "kernel_sources": [f"{found.group(1)}/{TABLES}"]
+        if args.job in ("practice", "refit")
+        else [],
     }
     (out / "kernel-metadata.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     if args.dry_run:

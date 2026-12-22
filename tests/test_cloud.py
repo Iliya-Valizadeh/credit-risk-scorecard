@@ -38,7 +38,7 @@ def test_job_carries_only_locked_settings_and_compiles() -> None:
     assert values["columns"] == ["a", "b"]
     assert list(values["models"]) == ["lgbm"]  # no weight in the blend, so not trained
     assert list(send.settings([], "cuda", PROTOCOL)["models"]) == ["lgbm", "network"]
-    for job in ("refit", "tables", "contest"):
+    for job in ("refit", "tables", "contest", "practice"):
         compile(send.script(job, values), job, "exec")
 
 
@@ -52,3 +52,10 @@ def test_scores_for_different_people_are_not_joined(tmp_path: Path) -> None:
     np.savez(tmp_path / "b.npz", test_network=np.ones(3), **{**ids, "id_cal": np.arange(3) + 1})
     with pytest.raises(SystemExit, match="id_cal"):
         collect.join(files, tmp_path / "all.npz")
+
+
+def test_dropped_groups_leave_the_locked_column_list() -> None:
+    info = {"names": ["a", "x", "b"], "families": {"cross_ratios": ["x"], "rates": ["b"]}}
+    out = load("lock").chosen_columns(info, ["cross_ratios"])
+    assert out["selected_features"] == ["a", "b"] and out["n_selected_features"] == 2
+    assert "cross_ratios" not in out["kept_families"] and "rates" in out["kept_families"]
