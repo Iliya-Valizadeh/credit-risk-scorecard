@@ -78,7 +78,7 @@ def test_the_path_from_tables_to_the_single_test_score(tmp_path: Path) -> None:
             assert gain is not None
             got |= {"gain": gain, "check_test": first.predict(X_test, raw_score=True)}
             first.save_model(str(out / Z.BOOSTER_NAME))
-    np.savez(out / Z.SCORES_NAME, **got)  # type: ignore[arg-type]
+    np.savez(out / Z.SCORES_NAME, **got)
 
     final = H.main_score(data, out, reports, n_boot=20)
     assert final["test_rows"] == len(X_test) and final["n_features"] == len(names)
