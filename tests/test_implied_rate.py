@@ -31,6 +31,7 @@ def past_loans(n: int = 1500, seed: int = 0) -> pd.DataFrame:
             "AMT_GOODS_PRICE": credit,
             "CNT_PAYMENT": months,
             "DAYS_DECISION": -rng.integers(1, 2000, n).astype(float),
+            "SK_ID_PREV": np.arange(n),
         }
     )
 
@@ -61,7 +62,9 @@ def test_only_approved_fixed_length_loans_teach_the_length() -> None:
 
 def test_features_are_close_to_the_real_rate_and_ignore_outcomes(tmp_path: Path) -> None:
     previous = past_loans()
-    apps = past_loans(300, seed=5).drop(columns=["NAME_CONTRACT_STATUS", "DAYS_DECISION"])
+    apps = past_loans(300, seed=5).drop(
+        columns=["NAME_CONTRACT_STATUS", "DAYS_DECISION", "SK_ID_PREV"]
+    )
     apps[ID_COL] = np.arange(300)
     real = R.monthly_rate(
         *(apps[c].to_numpy() for c in ("AMT_CREDIT", "AMT_ANNUITY", "CNT_PAYMENT"))

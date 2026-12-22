@@ -23,6 +23,7 @@ from .features_full import ID_COL
 MAX_RATE = 0.5  # 50% a month, far above any real loan here
 PREVIOUS_COLUMNS = [
     ID_COL,
+    "SK_ID_PREV",
     "NAME_CONTRACT_TYPE",
     "NAME_CONTRACT_STATUS",
     "AMT_CREDIT",
@@ -84,7 +85,7 @@ def approved_loans(previous: pd.DataFrame) -> pd.DataFrame:
         & (p["AMT_ANNUITY"] > 0)
         & (p["AMT_CREDIT"] > 0)
     )
-    return p[keep].sort_values([ID_COL, "DAYS_DECISION"], kind="stable")
+    return p[keep].sort_values([ID_COL, "DAYS_DECISION", "SK_ID_PREV"], kind="stable")
 
 
 def fit_length(approved: pd.DataFrame, n_trees: int = 300) -> lgb.Booster:

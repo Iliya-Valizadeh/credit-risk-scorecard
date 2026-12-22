@@ -737,19 +737,20 @@ SELECT
     avg(AMT_CREDIT) FILTER (WHERE DAYS_DECISION >= -730)                  AS PF_L24_CREDIT_MEAN,
     avg(simple_rate) FILTER (WHERE is_app AND DAYS_DECISION >= -730)      AS PF_L24_APP_RATE_MEAN,
     avg(CNT_PAYMENT) FILTER (WHERE is_app AND DAYS_DECISION >= -730)      AS PF_L24_APP_CNT_PAY,
-    -- Latest application and latest approved application
-    arg_max(is_ref::INT, DAYS_DECISION)                                   AS PF_LAST_IS_REFUSED,
-    arg_max(is_app::INT, DAYS_DECISION)                                   AS PF_LAST_IS_APPROVED,
-    arg_max(AMT_CREDIT, DAYS_DECISION)                                    AS PF_LAST_CREDIT,
-    arg_max(AMT_ANNUITY, DAYS_DECISION)                                   AS PF_LAST_ANNUITY,
-    arg_max(CNT_PAYMENT, DAYS_DECISION)                                   AS PF_LAST_CNT_PAY,
-    arg_max(simple_rate, DAYS_DECISION)                                   AS PF_LAST_RATE,
-    arg_max(yield_num, DAYS_DECISION)                                     AS PF_LAST_YIELD,
-    arg_max(cred_to_app, DAYS_DECISION)                                   AS PF_LAST_CRED_TO_APP,
-    arg_max(AMT_CREDIT, DAYS_DECISION) FILTER (WHERE is_app)              AS PF_LAST_APP_CREDIT,
-    arg_max(AMT_ANNUITY, DAYS_DECISION) FILTER (WHERE is_app)             AS PF_LAST_APP_ANNUITY,
-    arg_max(CNT_PAYMENT, DAYS_DECISION) FILTER (WHERE is_app)             AS PF_LAST_APP_CNT_PAY,
-    arg_max(simple_rate, DAYS_DECISION) FILTER (WHERE is_app)             AS PF_LAST_APP_RATE
+    -- Latest application and latest approved application. Two on the same day are common, so
+    -- the loan number breaks the tie. Without it, two builds can pick different rows.
+    arg_max(is_ref::INT, (DAYS_DECISION, SK_ID_PREV)) AS PF_LAST_IS_REFUSED,
+    arg_max(is_app::INT, (DAYS_DECISION, SK_ID_PREV)) AS PF_LAST_IS_APPROVED,
+    arg_max(AMT_CREDIT, (DAYS_DECISION, SK_ID_PREV)) AS PF_LAST_CREDIT,
+    arg_max(AMT_ANNUITY, (DAYS_DECISION, SK_ID_PREV)) AS PF_LAST_ANNUITY,
+    arg_max(CNT_PAYMENT, (DAYS_DECISION, SK_ID_PREV)) AS PF_LAST_CNT_PAY,
+    arg_max(simple_rate, (DAYS_DECISION, SK_ID_PREV)) AS PF_LAST_RATE,
+    arg_max(yield_num, (DAYS_DECISION, SK_ID_PREV)) AS PF_LAST_YIELD,
+    arg_max(cred_to_app, (DAYS_DECISION, SK_ID_PREV)) AS PF_LAST_CRED_TO_APP,
+    arg_max(AMT_CREDIT, (DAYS_DECISION, SK_ID_PREV)) FILTER (WHERE is_app) AS PF_LAST_APP_CREDIT,
+    arg_max(AMT_ANNUITY, (DAYS_DECISION, SK_ID_PREV)) FILTER (WHERE is_app) AS PF_LAST_APP_ANNUITY,
+    arg_max(CNT_PAYMENT, (DAYS_DECISION, SK_ID_PREV)) FILTER (WHERE is_app) AS PF_LAST_APP_CNT_PAY,
+    arg_max(simple_rate, (DAYS_DECISION, SK_ID_PREV)) FILTER (WHERE is_app) AS PF_LAST_APP_RATE
 FROM p
 GROUP BY SK_ID_CURR
 """
@@ -920,13 +921,13 @@ per_loan AS (
 last_loan AS (
     SELECT
         SK_ID_CURR,
-        arg_max(loan_n, loan_max_day)                                     AS IF_LAST_LOAN_N,
-        arg_max(loan_dpd_mean, loan_max_day)                              AS IF_LAST_LOAN_DPD_MEAN,
-        arg_max(loan_dpd_max, loan_max_day)                               AS IF_LAST_LOAN_DPD_MAX,
-        arg_max(loan_diff_mean, loan_max_day)                             AS IF_LAST_LOAN_DIFF_MEAN,
-        arg_max(loan_late_share, loan_max_day)                           AS IF_LAST_LOAN_LATE_SHARE,
-        arg_max(loan_under_share, loan_max_day)                         AS IF_LAST_LOAN_UNDER_SHARE,
-        arg_max(loan_pay_ratio, loan_max_day)                             AS IF_LAST_LOAN_PAY_RATIO
+        arg_max(loan_n, (loan_max_day, SK_ID_PREV)) AS IF_LAST_LOAN_N,
+        arg_max(loan_dpd_mean, (loan_max_day, SK_ID_PREV)) AS IF_LAST_LOAN_DPD_MEAN,
+        arg_max(loan_dpd_max, (loan_max_day, SK_ID_PREV)) AS IF_LAST_LOAN_DPD_MAX,
+        arg_max(loan_diff_mean, (loan_max_day, SK_ID_PREV)) AS IF_LAST_LOAN_DIFF_MEAN,
+        arg_max(loan_late_share, (loan_max_day, SK_ID_PREV)) AS IF_LAST_LOAN_LATE_SHARE,
+        arg_max(loan_under_share, (loan_max_day, SK_ID_PREV)) AS IF_LAST_LOAN_UNDER_SHARE,
+        arg_max(loan_pay_ratio, (loan_max_day, SK_ID_PREV)) AS IF_LAST_LOAN_PAY_RATIO
     FROM per_loan
     GROUP BY SK_ID_CURR
 )
@@ -971,9 +972,9 @@ c_agg AS (
                                                                           AS POSF_ACT_FUTURE_MAX,
         avg(c_last_future / NULLIF(c_last_inst, 0))
             FILTER (WHERE c_last_status = 'Active' AND c_last_future > 0) AS POSF_ACT_REM_SHARE,
-        arg_max(c_last_future, c_last_m)                                  AS POSF_LAST_FUTURE,
-        arg_max(c_last_inst, c_last_m)                                    AS POSF_LAST_INST,
-        arg_max(c_dpd_max, c_last_m)                                      AS POSF_LAST_DPD_MAX,
+        arg_max(c_last_future, (c_last_m, SK_ID_PREV)) AS POSF_LAST_FUTURE,
+        arg_max(c_last_inst, (c_last_m, SK_ID_PREV)) AS POSF_LAST_INST,
+        arg_max(c_dpd_max, (c_last_m, SK_ID_PREV)) AS POSF_LAST_DPD_MAX,
         avg(c_months)                                                     AS POSF_CONT_MONTHS_MEAN,
         max(c_months)                                                     AS POSF_CONT_MONTHS_MAX,
         count(*) FILTER (WHERE c_dpd_max > 0)                           AS POSF_N_CONTRACTS_WITH_DPD
@@ -1063,16 +1064,16 @@ agg AS (
         sum(AMT_BALANCE)                                                  AS CCF_BAL_SUM,
         stddev_samp(AMT_BALANCE)                                          AS CCF_BAL_STD,
         avg((AMT_BALANCE > 0)::INT)                                       AS CCF_ACTIVE_BAL_SHARE,
-        arg_max(AMT_BALANCE, MONTHS_BALANCE)                              AS CCF_LAST_BAL,
+        arg_max(AMT_BALANCE, (MONTHS_BALANCE, SK_ID_PREV)) AS CCF_LAST_BAL,
         avg(AMT_CREDIT_LIMIT_ACTUAL)                                      AS CCF_LIMIT_MEAN,
         max(AMT_CREDIT_LIMIT_ACTUAL)                                      AS CCF_LIMIT_MAX,
         min(AMT_CREDIT_LIMIT_ACTUAL)                                      AS CCF_LIMIT_MIN,
-        arg_max(AMT_CREDIT_LIMIT_ACTUAL, MONTHS_BALANCE)                  AS CCF_LAST_LIMIT,
+        arg_max(AMT_CREDIT_LIMIT_ACTUAL, (MONTHS_BALANCE, SK_ID_PREV)) AS CCF_LAST_LIMIT,
         avg(util)                                                         AS CCF_UTIL_MEAN,
         max(util)                                                         AS CCF_UTIL_MAX,
         min(util)                                                         AS CCF_UTIL_MIN,
         stddev_samp(util)                                                 AS CCF_UTIL_STD,
-        arg_max(util, MONTHS_BALANCE)                                     AS CCF_LAST_UTIL,
+        arg_max(util, (MONTHS_BALANCE, SK_ID_PREV)) AS CCF_LAST_UTIL,
         avg((util >= 0.90)::INT)                                          AS CCF_SHARE_UTIL90,
         avg((util >= 0.99)::INT)                                          AS CCF_SHARE_UTIL99,
         avg(recv_util)                                                    AS CCF_RECV_UTIL_MEAN,
