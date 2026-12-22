@@ -1,0 +1,379 @@
+{
+  "scored_at_utc": "2026-12-22T08:09:12+00:00",
+  "protocol_sha256": "944f061bbde235314773473b70bfbf456c18f8ff5ea222b74fad66225359e0bd",
+  "test_rows": 61503,
+  "default_rate_test": 0.08072776937710356,
+  "n_boot": 1000,
+  "bootstrap_seed": 42,
+  "n_features": 877,
+  "weights": {
+    "lgbm": 0.4,
+    "lgbm_et": 0.1,
+    "xgboost": 0.3,
+    "network": 0.2
+  },
+  "arms": {
+    "full_blend": {
+      "roc_auc": 0.8020521947879737,
+      "roc_auc_ci": {
+        "lo": 0.7957824309146718,
+        "hi": 0.8076815083864088
+      },
+      "gini": 0.6041043895759475,
+      "gini_ci": {
+        "lo": 0.5915648618293436,
+        "hi": 0.6153630167728176
+      },
+      "ks": 0.45652312660019906,
+      "ks_ci": {
+        "lo": 0.4446772477982386,
+        "hi": 0.4693366887100263
+      },
+      "pr_auc": 0.30396774573118457
+    },
+    "full_blend_calibrated": {
+      "roc_auc": 0.8018382845256925,
+      "roc_auc_ci": {
+        "lo": 0.7956078164037316,
+        "hi": 0.8075580227232184
+      },
+      "gini": 0.603676569051385,
+      "gini_ci": {
+        "lo": 0.591215632807463,
+        "hi": 0.6151160454464368
+      },
+      "ks": 0.45225167919039344,
+      "ks_ci": {
+        "lo": 0.44054735150930074,
+        "hi": 0.46567193975426185
+      },
+      "pr_auc": 0.29588244028420624
+    },
+    "v2_blend": {
+      "roc_auc": 0.7901535001261262,
+      "roc_auc_ci": {
+        "lo": 0.7838746375028829,
+        "hi": 0.7961619195148126
+      },
+      "gini": 0.5803070002522523,
+      "gini_ci": {
+        "lo": 0.5677492750057658,
+        "hi": 0.5923238390296252
+      },
+      "ks": 0.4382839699610101,
+      "ks_ci": {
+        "lo": 0.42694208780699283,
+        "hi": 0.45198770376782305
+      },
+      "pr_auc": 0.28765312690237066
+    },
+    "woe_scorecard": {
+      "roc_auc": 0.7429598651168745,
+      "roc_auc_ci": {
+        "lo": 0.7356493547564301,
+        "hi": 0.7497997517876694
+      },
+      "gini": 0.485919730233749,
+      "gini_ci": {
+        "lo": 0.47129870951286024,
+        "hi": 0.4995995035753389
+      },
+      "ks": 0.36534380160219493,
+      "ks_ci": {
+        "lo": 0.35212724693539,
+        "hi": 0.3788736263171338
+      },
+      "pr_auc": 0.2218258672576753
+    },
+    "full_lgbm": {
+      "roc_auc": 0.8015028436524274,
+      "roc_auc_ci": {
+        "lo": 0.7951826456539769,
+        "hi": 0.8070883244002313
+      },
+      "gini": 0.6030056873048548,
+      "gini_ci": {
+        "lo": 0.5903652913079539,
+        "hi": 0.6141766488004625
+      },
+      "ks": 0.45802414631380717,
+      "ks_ci": {
+        "lo": 0.4460011833534951,
+        "hi": 0.4704161784428857
+      },
+      "pr_auc": 0.30258042060911194
+    },
+    "full_lgbm_et": {
+      "roc_auc": 0.8009148264388624,
+      "roc_auc_ci": {
+        "lo": 0.7947102663442874,
+        "hi": 0.8066851222607312
+      },
+      "gini": 0.6018296528777247,
+      "gini_ci": {
+        "lo": 0.5894205326885749,
+        "hi": 0.6133702445214623
+      },
+      "ks": 0.4528656234092857,
+      "ks_ci": {
+        "lo": 0.44225366167682967,
+        "hi": 0.4670971901957214
+      },
+      "pr_auc": 0.3017158969810529
+    },
+    "full_network": {
+      "roc_auc": 0.7944579583348963,
+      "roc_auc_ci": {
+        "lo": 0.7878453033802083,
+        "hi": 0.8004660767992343
+      },
+      "gini": 0.5889159166697926,
+      "gini_ci": {
+        "lo": 0.5756906067604165,
+        "hi": 0.6009321535984685
+      },
+      "ks": 0.4448463130270164,
+      "ks_ci": {
+        "lo": 0.4344384221026268,
+        "hi": 0.45781275141451666
+      },
+      "pr_auc": 0.29162907938054533
+    },
+    "full_xgboost": {
+      "roc_auc": 0.8016700226072229,
+      "roc_auc_ci": {
+        "lo": 0.7952970021520795,
+        "hi": 0.8073455916775556
+      },
+      "gini": 0.6033400452144457,
+      "gini_ci": {
+        "lo": 0.5905940043041591,
+        "hi": 0.6146911833551113
+      },
+      "ks": 0.45759392474478305,
+      "ks_ci": {
+        "lo": 0.44556096510918686,
+        "hi": 0.4700847819299017
+      },
+      "pr_auc": 0.302555268168924
+    }
+  },
+  "differences": {
+    "full_blend minus v2_blend": {
+      "diff": 0.011898694661847564,
+      "ci": {
+        "lo": 0.009436396638982079,
+        "hi": 0.01437440602555218
+      },
+      "share_of_resamples_above_zero": 1.0
+    },
+    "full_blend minus woe_scorecard": {
+      "diff": 0.05909232967109923,
+      "ci": {
+        "lo": 0.05413432048461862,
+        "hi": 0.06402267595290019
+      },
+      "share_of_resamples_above_zero": 1.0
+    },
+    "full_blend minus full_lgbm": {
+      "diff": 0.0005493511355463276,
+      "ci": {
+        "lo": 1.4397967372892241e-05,
+        "hi": 0.001135523504778757
+      },
+      "share_of_resamples_above_zero": 0.978
+    },
+    "full_lgbm minus v2_blend": {
+      "diff": 0.011349343526301237,
+      "ci": {
+        "lo": 0.008841283757036956,
+        "hi": 0.01381880178169546
+      },
+      "share_of_resamples_above_zero": 1.0
+    }
+  },
+  "calibration": {
+    "method": "isotonic",
+    "brier": 0.06473376337181903,
+    "ece": 0.0038198341520055503,
+    "mean_pd": 0.08087785889456038,
+    "observed_default_rate": 0.08072776937710356
+  },
+  "decision": {
+    "operating_point": "decline the riskiest 20%; cutoff from the calibration part",
+    "full_champion": {
+      "threshold": 0.13154689403166867,
+      "decline_share": 0.19784400760938492,
+      "recall": 0.5965760322255791,
+      "precision_declined": 0.24342537804076267,
+      "default_rate_approved": 0.040599979730414515,
+      "accuracy": 0.8177487277043396,
+      "balanced_accuracy": 0.7168737460643266,
+      "accuracy_approve_everyone": 0.9192722306228964,
+      "default_rate_all": 0.08072776937710356
+    },
+    "v2_blend": {
+      "threshold": 0.8053735733032228,
+      "decline_share": 0.19590914264344828,
+      "recall": 0.5663645518630412,
+      "precision_declined": 0.23338036351564445,
+      "default_rate_approved": 0.04353540664051442,
+      "accuracy": 0.8148057818317805,
+      "balanced_accuracy": 0.701493853985219,
+      "accuracy_approve_everyone": 0.9192722306228964,
+      "default_rate_all": 0.08072776937710356
+    },
+    "full_minus_v2_paired_ci": {
+      "recall": {
+        "lo": 0.02048100871841679,
+        "hi": 0.038883040593239895
+      },
+      "default_rate_approved": {
+        "lo": -0.0037856005651957262,
+        "hi": -0.0020044501336381687
+      },
+      "realised_loss": {
+        "lo": -56249273.47499997,
+        "hi": -27371659.37062507
+      }
+    }
+  },
+  "expected_loss": {
+    "threshold": 0.13154689403166867,
+    "lgd": 0.45,
+    "approved_share": 0.8021559923906151,
+    "approved_exposure": 30328652151.0,
+    "el_raw_pd": 567767110.5999818,
+    "el_calibrated_pd": 567767110.5999818,
+    "loss_implied_by_outcomes": 540723367.125
+  },
+  "stability": {
+    "kind": "split-to-split check on random parts of one table, not an out-of-time test",
+    "score_psi_train_oof_vs_test": 0.00018622944744081744,
+    "score_psi_train_insample_vs_test": 0.00012625488484035058,
+    "score_status": "stable",
+    "csi_top10_by_gain": [
+      {
+        "feature": "AF_EXT_MEAN",
+        "csi": 0.0001455165963801588,
+        "status": "stable"
+      },
+      {
+        "feature": "AF_EXT_WEIGHTED",
+        "csi": 0.00036134622521448966,
+        "status": "stable"
+      },
+      {
+        "feature": "loan_prev_mean",
+        "csi": 0.0005381387458169697,
+        "status": "stable"
+      },
+      {
+        "feature": "loan_prev_recent_mean",
+        "csi": 0.00041781456575714303,
+        "status": "stable"
+      },
+      {
+        "feature": "AF_EXT_MIN",
+        "csi": 0.00020461615151698033,
+        "status": "stable"
+      },
+      {
+        "feature": "loan_prev_last3",
+        "csi": 0.0005901980858877242,
+        "status": "stable"
+      },
+      {
+        "feature": "AF_EXT_MEAN_X_AGE",
+        "csi": 0.00020148697565536264,
+        "status": "stable"
+      },
+      {
+        "feature": "loan_bureau_mean",
+        "csi": 0.00039007235653125817,
+        "status": "stable"
+      },
+      {
+        "feature": "AF_EXT_MAX",
+        "csi": 0.00020301202404790608,
+        "status": "stable"
+      },
+      {
+        "feature": "loan_bureau_last3",
+        "csi": 0.0002541063955329487,
+        "status": "stable"
+      }
+    ]
+  },
+  "importance": {
+    "family_gain_share": {
+      "app_ratios": 0.28025255877345834,
+      "bureau_full": 0.12547390473157313,
+      "previous_full": 0.10969132339112109,
+      "loan_prev": 0.10947269103588247,
+      "application": 0.10424235176600574,
+      "installments": 0.08159951121659645,
+      "loan_bureau": 0.05777072479797786,
+      "credit_card": 0.038041381603364094,
+      "pos_cash_full": 0.0328657072205555,
+      "surprise": 0.030346436422531018,
+      "rates": 0.030243409040934196
+    },
+    "top10": [
+      {
+        "feature": "AF_EXT_MEAN",
+        "family": "app_ratios",
+        "gain_share": 0.04751923476310396
+      },
+      {
+        "feature": "AF_EXT_WEIGHTED",
+        "family": "app_ratios",
+        "gain_share": 0.04070987845787385
+      },
+      {
+        "feature": "loan_prev_mean",
+        "family": "loan_prev",
+        "gain_share": 0.030771188926184093
+      },
+      {
+        "feature": "loan_prev_recent_mean",
+        "family": "loan_prev",
+        "gain_share": 0.022999151642233782
+      },
+      {
+        "feature": "AF_EXT_MIN",
+        "family": "app_ratios",
+        "gain_share": 0.02253370473254942
+      },
+      {
+        "feature": "loan_prev_last3",
+        "family": "loan_prev",
+        "gain_share": 0.021540577083939968
+      },
+      {
+        "feature": "AF_EXT_MEAN_X_AGE",
+        "family": "app_ratios",
+        "gain_share": 0.01835868153129164
+      },
+      {
+        "feature": "loan_bureau_mean",
+        "family": "loan_bureau",
+        "gain_share": 0.017534790357653596
+      },
+      {
+        "feature": "AF_EXT_MAX",
+        "family": "app_ratios",
+        "gain_share": 0.016395725559907905
+      },
+      {
+        "feature": "loan_bureau_last3",
+        "family": "loan_bureau",
+        "gain_share": 0.014292505237584473
+      }
+    ],
+    "n_features": 877,
+    "n_features_with_gain": 794
+  },
+  "declined_with_reasons": 12168,
+  "runtime_seconds": 348.0
+}

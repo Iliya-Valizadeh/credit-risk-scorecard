@@ -1,0 +1,406 @@
+{
+  "roc_auc": {
+    "full_champion": 0.8020521947879737,
+    "v2_blend": 0.7901535001261262,
+    "scorecard": 0.7429598651168745
+  },
+  "gap_full_minus_scorecard": {
+    "diff": 0.05909232967109923,
+    "ci": {
+      "lo": 0.05413432048461862,
+      "hi": 0.06402267595290019
+    },
+    "share_of_resamples_above_zero": 1.0
+  },
+  "gap_full_minus_v2": {
+    "diff": 0.011898694661847564,
+    "ci": {
+      "lo": 0.009436396638982079,
+      "hi": 0.01437440602555218
+    },
+    "share_of_resamples_above_zero": 1.0
+  },
+  "scorecard_brier": 0.06880351950946703,
+  "scorecard_ece": 0.002629321520031926,
+  "scorecard_psi_train_vs_test": 8.341270961022582e-05,
+  "score_bands": [
+    {
+      "band": 1,
+      "points_from": 463.6574,
+      "points_to": 532.3962,
+      "applicants_test": 6119,
+      "default_rate_test": 0.2556,
+      "applicants_train": 18451,
+      "default_rate_train": 0.2495
+    },
+    {
+      "band": 2,
+      "points_from": 532.3962,
+      "points_to": 544.314,
+      "applicants_test": 6100,
+      "default_rate_test": 0.1469,
+      "applicants_train": 18450,
+      "default_rate_train": 0.1491
+    },
+    {
+      "band": 3,
+      "points_from": 544.314,
+      "points_to": 552.9739,
+      "applicants_test": 6082,
+      "default_rate_test": 0.1008,
+      "applicants_train": 18451,
+      "default_rate_train": 0.1042
+    },
+    {
+      "band": 4,
+      "points_from": 552.9739,
+      "points_to": 560.4928,
+      "applicants_test": 6242,
+      "default_rate_test": 0.0855,
+      "applicants_train": 18450,
+      "default_rate_train": 0.0788
+    },
+    {
+      "band": 5,
+      "points_from": 560.4928,
+      "points_to": 567.4852,
+      "applicants_test": 6193,
+      "default_rate_test": 0.062,
+      "applicants_train": 18451,
+      "default_rate_train": 0.0632
+    },
+    {
+      "band": 6,
+      "points_from": 567.4852,
+      "points_to": 574.3908,
+      "applicants_test": 6111,
+      "default_rate_test": 0.0512,
+      "applicants_train": 18450,
+      "default_rate_train": 0.0537
+    },
+    {
+      "band": 7,
+      "points_from": 574.3908,
+      "points_to": 581.6485,
+      "applicants_test": 6146,
+      "default_rate_test": 0.0412,
+      "applicants_train": 18451,
+      "default_rate_train": 0.0398
+    },
+    {
+      "band": 8,
+      "points_from": 581.6485,
+      "points_to": 589.8537,
+      "applicants_test": 6093,
+      "default_rate_test": 0.03,
+      "applicants_train": 18450,
+      "default_rate_train": 0.0303
+    },
+    {
+      "band": 9,
+      "points_from": 589.8537,
+      "points_to": 600.9851,
+      "applicants_test": 6180,
+      "default_rate_test": 0.0215,
+      "applicants_train": 18451,
+      "default_rate_train": 0.0234
+    },
+    {
+      "band": 10,
+      "points_from": 600.9851,
+      "points_to": 665.4906,
+      "applicants_test": 6237,
+      "default_rate_test": 0.0148,
+      "applicants_train": 18451,
+      "default_rate_train": 0.0152
+    }
+  ],
+  "cutoff": {
+    "full_champion": [
+      {
+        "decline_rate": 0.05,
+        "cutoff": 0.2847,
+        "approval_rate": 0.9435,
+        "recall": 0.2647,
+        "default_rate_approved": 0.0629,
+        "expected_loss": 949289822.87,
+        "loss_implied_by_outcomes": 943766976.15,
+        "approved_exposure": 35081552043.0
+      },
+      {
+        "decline_rate": 0.1,
+        "cutoff": 0.1979,
+        "approval_rate": 0.9006,
+        "recall": 0.3964,
+        "default_rate_approved": 0.0541,
+        "expected_loss": 803395375.2582,
+        "loss_implied_by_outcomes": 790721799.525,
+        "approved_exposure": 33674552541.0
+      },
+      {
+        "decline_rate": 0.15,
+        "cutoff": 0.1372,
+        "approval_rate": 0.8394,
+        "recall": 0.5279,
+        "default_rate_approved": 0.0454,
+        "expected_loss": 642949558.6928,
+        "loss_implied_by_outcomes": 624902596.875,
+        "approved_exposure": 31597651426.5
+      },
+      {
+        "decline_rate": 0.2,
+        "cutoff": 0.1315,
+        "approval_rate": 0.8022,
+        "recall": 0.5966,
+        "default_rate_approved": 0.0406,
+        "expected_loss": 567767110.6,
+        "loss_implied_by_outcomes": 540723367.125,
+        "approved_exposure": 30328652151.0
+      },
+      {
+        "decline_rate": 0.25,
+        "cutoff": 0.1057,
+        "approval_rate": 0.7473,
+        "recall": 0.6651,
+        "default_rate_approved": 0.0362,
+        "expected_loss": 466084730.878,
+        "loss_implied_by_outcomes": 452707906.5,
+        "approved_exposure": 28388631262.5
+      },
+      {
+        "decline_rate": 0.3,
+        "cutoff": 0.0811,
+        "approval_rate": 0.6384,
+        "recall": 0.7758,
+        "default_rate_approved": 0.0283,
+        "expected_loss": 312473530.8205,
+        "loss_implied_by_outcomes": 305740176.075,
+        "approved_exposure": 24463797034.5
+      },
+      {
+        "decline_rate": 0.35,
+        "cutoff": 0.0811,
+        "approval_rate": 0.6384,
+        "recall": 0.7758,
+        "default_rate_approved": 0.0283,
+        "expected_loss": 312473530.8205,
+        "loss_implied_by_outcomes": 305740176.075,
+        "approved_exposure": 24463797034.5
+      },
+      {
+        "decline_rate": 0.4,
+        "cutoff": 0.0619,
+        "approval_rate": 0.569,
+        "recall": 0.8306,
+        "default_rate_approved": 0.024,
+        "expected_loss": 239976997.7598,
+        "loss_implied_by_outcomes": 230546804.85,
+        "approved_exposure": 21900821238.0
+      }
+    ],
+    "scorecard": [
+      {
+        "decline_rate": 0.05,
+        "cutoff": 0.2285,
+        "approval_rate": 0.9515,
+        "recall": 0.1887,
+        "default_rate_approved": 0.0688,
+        "expected_loss": 1005580798.2139,
+        "loss_implied_by_outcomes": 1052227559.7,
+        "approved_exposure": 35532456313.5
+      },
+      {
+        "decline_rate": 0.1,
+        "cutoff": 0.1732,
+        "approval_rate": 0.9015,
+        "recall": 0.3126,
+        "default_rate_approved": 0.0616,
+        "expected_loss": 875845723.5966,
+        "loss_implied_by_outcomes": 912540929.4,
+        "approved_exposure": 34072551000.0
+      },
+      {
+        "decline_rate": 0.15,
+        "cutoff": 0.1424,
+        "approval_rate": 0.8527,
+        "recall": 0.4111,
+        "default_rate_approved": 0.0558,
+        "expected_loss": 770999430.2849,
+        "loss_implied_by_outcomes": 794110576.275,
+        "approved_exposure": 32585011398.0
+      },
+      {
+        "decline_rate": 0.2,
+        "cutoff": 0.1214,
+        "approval_rate": 0.8023,
+        "recall": 0.4943,
+        "default_rate_approved": 0.0509,
+        "expected_loss": 676755514.2878,
+        "loss_implied_by_outcomes": 694152485.775,
+        "approved_exposure": 30989332237.5
+      },
+      {
+        "decline_rate": 0.25,
+        "cutoff": 0.1052,
+        "approval_rate": 0.751,
+        "recall": 0.5603,
+        "default_rate_approved": 0.0473,
+        "expected_loss": 593710409.466,
+        "loss_implied_by_outcomes": 612966120.975,
+        "approved_exposure": 29353937319.0
+      },
+      {
+        "decline_rate": 0.3,
+        "cutoff": 0.0923,
+        "approval_rate": 0.7011,
+        "recall": 0.6216,
+        "default_rate_approved": 0.0436,
+        "expected_loss": 518467573.6883,
+        "loss_implied_by_outcomes": 531627281.775,
+        "approved_exposure": 27655886776.5
+      },
+      {
+        "decline_rate": 0.35,
+        "cutoff": 0.0819,
+        "approval_rate": 0.6507,
+        "recall": 0.6826,
+        "default_rate_approved": 0.0394,
+        "expected_loss": 453172992.4661,
+        "loss_implied_by_outcomes": 454781271.6,
+        "approved_exposure": 25985158951.5
+      },
+      {
+        "decline_rate": 0.4,
+        "cutoff": 0.073,
+        "approval_rate": 0.6013,
+        "recall": 0.7265,
+        "default_rate_approved": 0.0367,
+        "expected_loss": 394181825.6064,
+        "loss_implied_by_outcomes": 397595883.15,
+        "approved_exposure": 24291188505.0
+      }
+    ]
+  },
+  "fairness": {
+    "full_champion": {
+      "gender": [
+        {
+          "group": "F",
+          "n": 40345,
+          "approval_rate": 0.8286,
+          "default_rate": 0.0696,
+          "default_rate_approved": 0.0361,
+          "adverse_impact_ratio": 1.0,
+          "below_four_fifths": false
+        },
+        {
+          "group": "M",
+          "n": 21158,
+          "approval_rate": 0.7518,
+          "default_rate": 0.102,
+          "default_rate_approved": 0.05,
+          "adverse_impact_ratio": 0.9074,
+          "below_four_fifths": false
+        }
+      ],
+      "age_band": [
+        {
+          "group": "20-29",
+          "n": 8975,
+          "approval_rate": 0.6676,
+          "default_rate": 0.1151,
+          "default_rate_approved": 0.0507,
+          "adverse_impact_ratio": 0.7258,
+          "below_four_fifths": true
+        },
+        {
+          "group": "30-44",
+          "n": 24664,
+          "approval_rate": 0.7749,
+          "default_rate": 0.0896,
+          "default_rate_approved": 0.0418,
+          "adverse_impact_ratio": 0.8424,
+          "below_four_fifths": false
+        },
+        {
+          "group": "45-59",
+          "n": 20778,
+          "approval_rate": 0.8525,
+          "default_rate": 0.0665,
+          "default_rate_approved": 0.0382,
+          "adverse_impact_ratio": 0.9268,
+          "below_four_fifths": false
+        },
+        {
+          "group": "60+",
+          "n": 7086,
+          "approval_rate": 0.9198,
+          "default_rate": 0.0481,
+          "default_rate_approved": 0.0345,
+          "adverse_impact_ratio": 1.0,
+          "below_four_fifths": false
+        }
+      ]
+    },
+    "scorecard": {
+      "gender": [
+        {
+          "group": "F",
+          "n": 40345,
+          "approval_rate": 0.8272,
+          "default_rate": 0.0696,
+          "default_rate_approved": 0.045,
+          "adverse_impact_ratio": 1.0,
+          "below_four_fifths": false
+        },
+        {
+          "group": "M",
+          "n": 21158,
+          "approval_rate": 0.7547,
+          "default_rate": 0.102,
+          "default_rate_approved": 0.0631,
+          "adverse_impact_ratio": 0.9125,
+          "below_four_fifths": false
+        }
+      ],
+      "age_band": [
+        {
+          "group": "20-29",
+          "n": 8975,
+          "approval_rate": 0.5717,
+          "default_rate": 0.1151,
+          "default_rate_approved": 0.0579,
+          "adverse_impact_ratio": 0.6011,
+          "below_four_fifths": true
+        },
+        {
+          "group": "30-44",
+          "n": 24664,
+          "approval_rate": 0.785,
+          "default_rate": 0.0896,
+          "default_rate_approved": 0.0553,
+          "adverse_impact_ratio": 0.8255,
+          "below_four_fifths": false
+        },
+        {
+          "group": "45-59",
+          "n": 20778,
+          "approval_rate": 0.8715,
+          "default_rate": 0.0665,
+          "default_rate_approved": 0.0475,
+          "adverse_impact_ratio": 0.9164,
+          "below_four_fifths": false
+        },
+        {
+          "group": "60+",
+          "n": 7086,
+          "approval_rate": 0.951,
+          "default_rate": 0.0481,
+          "default_rate_approved": 0.0418,
+          "adverse_impact_ratio": 1.0,
+          "below_four_fifths": false
+        }
+      ]
+    }
+  }
+}
