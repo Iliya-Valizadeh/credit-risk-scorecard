@@ -66,6 +66,7 @@ OOF_FILES: dict[str, str] = {
     "lgbm_et": "oof_full_lgbm_et.parquet",
     "xgboost": "oof_full_xgboost.parquet",
     "catboost": "oof_full_catboost.parquet",
+    "network": "oof_full_network.parquet",
 }
 
 BASE_LGB_CFG: dict[str, Any] = {
@@ -851,26 +852,13 @@ def build_protocol(
             "sha256_of_ordered_names": ablation["feature_hash"],
         },
         "models": {
-            "lgbm": {
-                "config": cv["lgbm"]["config"],
-                "seeds": cv["lgbm"]["seeds"],
-                "n_estimators_for_refit": cv["lgbm"]["n_estimators"],
-            },
-            "lgbm_et": {
-                "config": cv["lgbm_et"]["config"],
-                "seed": cv["lgbm_et"]["seed"],
-                "n_estimators_for_refit": cv["lgbm_et"]["n_estimators"],
-            },
-            "xgboost": {
-                "config": cv["xgboost"]["config"],
-                "seed": cv["xgboost"]["seed"],
-                "n_estimators_for_refit": cv["xgboost"]["n_estimators"],
-            },
-            "catboost": {
-                "config": cv["catboost"]["config"],
-                "seed": cv["catboost"]["seed"],
-                "n_estimators_for_refit": cv["catboost"]["n_estimators"],
-            },
+            k: {
+                "config": cv[k]["config"],
+                **{n: cv[k][n] for n in ("seeds", "seed") if n in cv[k]},
+                "n_estimators_for_refit": cv[k]["n_estimators"],
+            }
+            for k in OOF_FILES
+            if k in cv
         },
         "blend": {
             "method": "rank average with train-OOF ECDF reference",
@@ -880,7 +868,7 @@ def build_protocol(
             "fitted_on": "out-of-fold blend scores on the train part",
             **tuning["calibrator"],
         },
-        "oof_files_sha256": {k: T.file_hash(out_dir / v) for k, v in OOF_FILES.items()},
+        "oof_files_sha256": {k: T.file_hash(out_dir / v) for k, v in OOF_FILES.items() if k in cv},
         "cv_results": cv,
         "paired_fold_differences": tuning["paired"],
         "note": "The test part and the calibration part were not read to make this choice.",
@@ -907,8 +895,9 @@ def load_protocol(reports: Path, out_dir: Path) -> dict[str, Any]:
     p: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     if p["status"] != NOT_SCORED:
         raise FullProtocolError(f"protocol status is {p['status']!r}")
-    for key, fname in OOF_FILES.items():
-        if T.file_hash(out_dir / fname) != p["oof_files_sha256"][key]:
+    for key, saved in p["oof_files_sha256"].items():
+        fname = OOF_FILES[key]
+        if T.file_hash(out_dir / fname) != saved:
             raise FullProtocolError(f"{fname} changed since the protocol was written")
     return p
 
@@ -978,10 +967,10 @@ def assign_full_families(names: list[str], family_columns: dict[str, list[str]])
 def build_split_matrices(
     parts: tuple[Any, Any, Any],
     kept_families: list[str],
-    selected_features: list[str],
+    selected_features: list[str] | None,
     out_dir: Path,
 ) -> tuple[list[str], list[np.ndarray], dict[str, list[str]]]:
-    """Construct aligned train/cal/test float32 matrices matching `selected_features`."""
+    """Aligned train/cal/test float32 matrices of `selected_features`, or of every column."""
     (X_tr, _), (X_cal, _), (X_te, _) = parts
     app_names, app_mats = FF.encode_application_native(X_tr, (X_cal, X_te))
     all_names = list(app_names)
@@ -998,6 +987,7 @@ def build_split_matrices(
         all_names.extend(cols)
         del table
         gc.collect()
+    selected_features = all_names if selected_features is None else selected_features
     idx_map = {n: i for i, n in enumerate(all_names)}
     sel_idx = [idx_map[n] for n in selected_features]
     mats = [np.hstack(b)[:, sel_idx].astype(np.float32) for b in blocks]
@@ -1208,10 +1198,17 @@ def main_score(  # pragma: no cover
     v2_blend_te = v2_te["v2 blend"].to_numpy(dtype=np.float64)
     v2_blend_cal = v2_cal["v2 blend"].to_numpy(dtype=np.float64)
 
-    fit = refit_and_score_models(
-        Xtr, ytr_arr, Xcal, Xte, protocol, log=lambda s: print(s, flush=True)
-    )
-    oof_refs = {k: V.read_table(out_dir / f)["oof"].to_numpy() for k, f in OOF_FILES.items()}
+    if protocol.get("trained_with") == "finalists":
+        from . import finalists  # this module imports the one you are reading
+
+        ids = (X_tr[FF.ID_COL], X_cal[FF.ID_COL], X_te[FF.ID_COL])
+        fit = finalists.load_refit(out_dir, Xte, tuple(i.to_numpy() for i in ids))
+    else:
+        fit = refit_and_score_models(
+            Xtr, ytr_arr, Xcal, Xte, protocol, log=lambda s: print(s, flush=True)
+        )
+    used = protocol["oof_files_sha256"]
+    oof_refs = {k: V.read_table(out_dir / OOF_FILES[k])["oof"].to_numpy() for k in used}
     y_oof = V.read_table(out_dir / OOF_FILES["lgbm"])[TARGET].to_numpy()
     weights: dict[str, float] = protocol["blend"]["weights"]
 
