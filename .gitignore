@@ -27,3 +27,6 @@ build/
 # v2 features
 data/features/
 .duckdb_tmp/
+
+# Packed cloud jobs
+cloud/out/

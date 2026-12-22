@@ -109,6 +109,7 @@ collections or any real lending decision; see [MODEL_CARD.md](MODEL_CARD.md) and
 | `.github/` | CI workflows and GitHub settings |
 | `app/` | The Streamlit demo app; needs `models/pipeline.joblib` from `make eval` |
 | `CLAIMS.md` | Every number in the docs, with its source file and command |
+| `cloud/` | Sends the heavy training to a private Kaggle notebook and collects the scores |
 | `data/` | Download steps for the Kaggle data; the raw CSV is not committed |
 | `docs/` | Evaluation plan, decisions, glossary and the four kinds of docs |
 | `Makefile` | One command for each step: setup, lint, test, eval, demo |

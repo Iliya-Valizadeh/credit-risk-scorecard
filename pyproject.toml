@@ -76,6 +76,9 @@ extend-exclude = ["tools", "notebooks"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
 
+[tool.ruff.lint.per-file-ignores]
+"cloud/job_*.py" = ["E402"]  # packages are installed before they are imported
+
 [tool.mypy]
 python_version = "3.11"
 strict = true
