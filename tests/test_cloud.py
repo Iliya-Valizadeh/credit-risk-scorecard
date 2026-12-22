@@ -37,7 +37,8 @@ def test_job_carries_only_locked_settings_and_compiles() -> None:
     values = send.settings(["lgbm", "catboost"], "cpu", PROTOCOL)
     assert values["columns"] == ["a", "b"]
     assert list(values["models"]) == ["lgbm"]  # no weight in the blend, so not trained
-    for job in ("refit", "tables"):
+    assert list(send.settings([], "cuda", PROTOCOL)["models"]) == ["lgbm", "network"]
+    for job in ("refit", "tables", "contest"):
         compile(send.script(job, values), job, "exec")
 
 
