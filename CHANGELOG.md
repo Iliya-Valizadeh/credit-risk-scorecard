@@ -8,6 +8,16 @@ git tag.
 
 ### Added
 
+- Full loan history (2026-12-22): features from all seven tables, past loans scored one by
+  one, the interest rate hidden in the loan terms, and how unusual each outside score is
+  for that person. A blend of models was chosen on the train part and written to
+  `reports/full_protocol.json`, which was committed before the test part was scored.
+- `quick_check.py` and `feature_search.py`: rate a new group of columns in seconds, next to
+  the same columns with shuffled rows. See [ADR 0007](docs/decisions/0007-check-features-fast-and-train-elsewhere.md).
+- `cloud/`: trains the locked models in a private Kaggle notebook. The scores that come back
+  are checked before use.
+- `docs/results_in_full.md`: the long results moved out of the README.
+
 - Lean champion (2026-12-21): one LightGBM on 291 features, monotone in the three outside
   credit scores, with Platt-calibrated probabilities. `lean_v2.py` chooses it by CV and
   writes `reports/lean_protocol.json` before it scores the test part (a second look at
@@ -54,6 +64,12 @@ git tag.
   (2026-11-16).
 - The model card's [ROC-AUC](docs/glossary.md#roc-auc) monitoring rule now says to investigate a dip below 0.762
   before retraining, because one of five random splits fell below it (2026-12-08).
+
+### Fixed
+
+- "The last loan" was a random pick when a person had two loans on the same day, so two
+  builds of the full history could differ. The loan number now breaks the tie, and
+  `tests/test_row_order.py` checks that the order of the rows changes nothing.
 
 ## [1.0.0] - 2026-09-26
 

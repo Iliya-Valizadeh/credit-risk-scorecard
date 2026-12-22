@@ -31,62 +31,54 @@ RESULT_GOES_HERE
 
 ## How I worked
 
-- Evaluation plan, written after the results, because the results already existed when
-  I adopted the house standard: [docs/eval_plan.md](docs/eval_plan.md) (commit
-  `8dc5c70`). It says so plainly, and names the commit behind each choice.
-- Decision records: [docs/decisions/](docs/decisions/), one per past modelling choice
-  I could reconstruct from the git history.
-- Error analysis: the gender and age group checks above, and
-  [reports/gender_check.md](reports/gender_check.md), which trains the model with and
-  without `CODE_GENDER` to see what changes.
-- Full list of weaknesses, ranked by how much each could change the result:
-  [docs/whats_weak.md](docs/whats_weak.md).
-- Self-score against Google's ML Test Score: [docs/ml_test_score.md](docs/ml_test_score.md).
+- I lock before I look. The final choice goes into the git history first, and the test part
+  is scored after that. The reason is in [ADR 0006](docs/decisions/0006-lock-the-model-before-scoring-the-test-set.md).
+- I try to break my own results. New features are compared with the same features in a
+  random order. One idea that looked good failed a stricter check, so I dropped it.
+- I rebuild to be sure. A second build of the features gave different numbers for a few
+  columns. I found the cause, fixed it and added [a test](tests/test_row_order.py) for it.
+- I write down what is weak. There is a [ranked list](docs/whats_weak.md), a
+  [record of each decision](docs/decisions/) and a self-score against
+  [Google's ML Test Score](docs/ml_test_score.md).
+- The first models are older than these habits. Their [evaluation plan](docs/eval_plan.md)
+  was written after the results, and it says so.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[application_train.csv] --> B[features.py: clean, add ratios]
+    A[Seven raw tables] --> B[DuckDB SQL:\nfeatures per applicant]
     B --> C[Split 60/20/20:\ntrain / calibration / test]
-    C --> D[model.py: logistic regression\nand LightGBM, class-weighted]
-    D --> E[calibrate.py: Platt and\nisotonic on calibration split]
-    E --> F[evaluate.py: ROC-AUC, PR-AUC,\nBrier, ECE, bootstrap intervals]
-    F --> G[expected_loss.py, fairness.py,\ngender_check.py, explain.py]
+    C --> D[Quick check and\n5-fold practice on the train part]
+    D --> E[Lock the choice\nin a commit]
+    E --> F[Train on Kaggle,\nscores come back]
+    F --> G[Score the test part once:\nranking, risk level, fairness, reasons]
 ```
 
-The data is cleaned and three ratios are added (credit-to-income, annuity-to-income,
-annuity-to-credit), then split into train, calibration and test parts, stratified on
-the target. Logistic regression and LightGBM both train on the train part with class
-weighting, since only 8.07% of applicants have the target. Platt scaling and isotonic
-regression are fitted on the calibration part to turn LightGBM's raw score into a
-probability. Every reported metric, the decline threshold, the expected-loss view and
-the SHAP explanations are computed on the test part. `CODE_GENDER` never reaches the
-model; it is kept only to check the decisions afterward.
+The raw tables hold the application form, loans at other lenders, earlier applications,
+card use and every past payment. SQL in
+[features_full.py](src/credit_risk_scorecard/features_full.py) turns them into one row per
+applicant. Only 8.07% of applicants had payment trouble, so the raw model scores are turned
+into real probabilities with [calibration](docs/glossary.md#calibration). Gender never reaches the model. It is kept only to
+check the decisions afterward. The Streamlit app and `make demo` use the smaller
+application-form model, so they run on any laptop.
 
 ## What's weak
 
-The three weaknesses most likely to change the headline result, from
+The three limits most likely to change the headline result, from
 [docs/whats_weak.md](docs/whats_weak.md):
 
-1. The split is random, not by time. The data has no application date, so a model that
-   looked good today could look different on tomorrow's applicants, and this repo can't
-   measure that.
-2. The [baseline](docs/glossary.md#baseline) is a plain logistic regression, not a
-   scorecard with binned inputs, which is what banks use. Neither model is tuned, so the
-   gap between them could move either way with more work.
-3. The saved pipeline, the app and every section except History features use only the
-   application table. The history tables lifted ROC-AUC by a small amount, and the group,
-   expected-loss and scorecard checks were not rerun on the history model.
+1. The split is random, not by time. The data has no application date, so I can't measure
+   how the model would do on next year's applicants.
+2. The newest model is one of several that have been scored on this test part. I locked each
+   choice first, but a fresh test part would be better proof.
+3. The interest rate hidden in the loan terms may carry some of the lender's own opinion. A
+   lender that sets the rate after judging the risk would not have it in time.
 
-Also worth knowing: there are no SQL features built yet (`sql/features.sql` holds one
-commented example).
-Earlier versions of this README said there was a SQL feature pipeline. There isn't
-one yet. Missing values are imputed without a flag saying they were missing, which
-credit data often needs. The full ranked list of 34 weaknesses, including the smaller ones, is in <!-- not-a-claim -->
-[docs/whats_weak.md](docs/whats_weak.md). The model shouldn't be used for pricing,
-collections or any real lending decision; see [MODEL_CARD.md](MODEL_CARD.md) and
-[reports/model_risk_writeup.md](reports/model_risk_writeup.md).
+The saved pipeline and the app still use only the application form. The model shouldn't be
+used for pricing, collections or any real lending decision. See
+[MODEL_CARD.md](MODEL_CARD.md) and [the model risk write-up](reports/model_risk_writeup.md).
+The full ranked list has 38 items and is in [docs/whats_weak.md](docs/whats_weak.md). <!-- not-a-claim -->
 
 ## Docs
 
@@ -116,7 +108,7 @@ collections or any real lending decision; see [MODEL_CARD.md](MODEL_CARD.md) and
 | `models/` | Trained pipeline (`pipeline.joblib`), not committed; `make eval` rebuilds it |
 | `notebooks/` | Exploration notebooks (not used to make the reported numbers) |
 | `reports/` | Generated results, including metrics.json |
-| `sql/` | A placeholder feature query; see "What's weak" |
+| `sql/` | A small example query; the feature SQL is in `features_full.py` |
 | `src/` | The package code |
 | `tests/` | Unit and data tests |
 | `tools/` | Checks for claims, readability, writing style and links |
