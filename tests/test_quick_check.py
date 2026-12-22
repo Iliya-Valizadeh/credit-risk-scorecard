@@ -39,7 +39,7 @@ def test_noise_is_not_kept_and_does_not_move_the_start(data: dict[str, np.ndarra
         [("noise", data["noise"]), ("new", data["new"])],
         data["y"], data["fold"], data["start"], log=lines.append,
     )  # fmt: skip
-    assert out[0].verdict != "adds signal"
+    assert not out[0].keep
     direct = Q.check_group("new", data["new"], data["y"], data["fold"], data["start"])
     assert out[1].gain == pytest.approx(direct.gain)
     assert len(lines) == 2
@@ -62,8 +62,9 @@ def test_strict_check_gives_the_builder_no_check_rows(data: dict[str, np.ndarray
 @pytest.mark.parametrize(
     ("folds", "shuffled", "expected"),
     [
-        ((0.001, 0.001, 0.001, 0.001, -0.0001), 0.0, "adds signal"),
-        ((0.004, -0.001, -0.001, 0.001, -0.001), 0.0, "too close, run it in full"),
+        ((0.002, 0.002, 0.002, 0.002, -0.0001), 0.0, "adds signal"),
+        ((0.0005, 0.0005, 0.0005, 0.0005, 0.0005), 0.0, "small, confirm with a full run"),
+        ((0.004, -0.001, -0.001, 0.001, -0.001), 0.0, "small, confirm with a full run"),
         ((0.0, 0.0, 0.0001, -0.0001, 0.0), 0.0, "adds nothing"),
         ((0.01, 0.01, 0.01, 0.01, 0.01), 0.006, "do not trust, shuffled rows gain too"),
     ],

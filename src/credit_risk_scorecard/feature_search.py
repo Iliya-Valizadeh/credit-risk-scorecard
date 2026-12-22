@@ -129,7 +129,7 @@ def run(
         nonlocal start
         rows.append(row(r))
         log(f"{r.name}: {r.gain:+.5f} (shuffled {r.shuffled_gain:+.5f}) {r.verdict}")
-        if keep and r.verdict == "adds signal":
+        if keep and r.keep:
             start = r.scores
 
     def table(name: str) -> np.ndarray:

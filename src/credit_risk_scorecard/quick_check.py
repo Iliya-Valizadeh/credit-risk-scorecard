@@ -14,8 +14,8 @@ used for checking. `check_outcome_group` rebuilds such columns from scratch for 
 fold, without that fold. On the real data this cut one gain from 0.0007 to 0.0002.
 
 The answer is for choosing, not for reporting. New and old columns never meet in one
-tree here, so large gains come out a little low. The final score always comes from a
-full run.
+tree here, so large gains come out a little low, and gains under 0.001 depend on the
+starting model. The final score always comes from a full run.
 
 Published parts: boosting on residuals to rate new features is FeatureBoost in OpenFE
 (Zhang et al., ICML 2023). Stopping weak settings after a few folds is studied in
@@ -51,9 +51,12 @@ QUICK_PARAMS: dict[str, Any] = {
 MAX_TREES = 5000
 STOP_AFTER = 30
 # Shuffled columns moved the score by up to 0.0001 on the real data, so anything below
-# that is noise. Twice that, with at least four of five folds agreeing, counts as real.
-# On small data luck is larger, so a gain must also be at least twice the shuffled one.
+# that is noise. On small data luck is larger, so a gain must also be at least twice the
+# shuffled one.
 NOISE = 0.0001
+# The same columns gained 0.0013 from one starting model and 0.0004 from another. Changing
+# the seed moved a gain by 0.0003 at most. So a gain under 0.001 is a hint, not an answer.
+SMALL = 0.001
 
 
 @dataclass(frozen=True)
@@ -69,13 +72,21 @@ class GroupCheck:
     scores: np.ndarray
 
     @property
-    def verdict(self) -> str:
+    def keep(self) -> bool:
+        """Clear of the noise in at least four of five folds, and not matched by luck."""
         agree = sum(g > 0 for g in self.fold_gain) / len(self.fold_gain)
+        lucky = self.shuffled_gain > max(2 * NOISE, self.gain / 2)
+        return self.gain >= 2 * NOISE and agree >= 0.8 and not lucky
+
+    @property
+    def verdict(self) -> str:
         if self.shuffled_gain > max(2 * NOISE, self.gain / 2):
             return "do not trust, shuffled rows gain too"
-        if self.gain >= 2 * NOISE and agree >= 0.8:
+        if self.gain < NOISE:
+            return "adds nothing"
+        if self.keep and self.gain >= SMALL:
             return "adds signal"
-        return "adds nothing" if self.gain < NOISE else "too close, run it in full"
+        return "small, confirm with a full run"
 
 
 def _splits(fold: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
@@ -186,11 +197,11 @@ def check_groups(
     start: np.ndarray,
     log: Callable[[str], None] = print,
 ) -> list[GroupCheck]:
-    """Check groups in order. A group that adds signal joins the starting point of the next."""
+    """Check groups in order. A group worth keeping joins the starting point of the next."""
     results = []
     for name, X_new in groups:
         r = check_group(name, X_new, y, fold, start)
-        if r.verdict == "adds signal":
+        if r.keep:
             start = r.scores
         results.append(r)
         log(f"{name}: {r.gain:+.5f} (shuffled {r.shuffled_gain:+.5f}), {r.verdict}, {r.seconds} s")
