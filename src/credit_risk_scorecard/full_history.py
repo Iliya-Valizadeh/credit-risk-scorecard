@@ -1166,7 +1166,7 @@ def main_tune(  # pragma: no cover
     return proto
 
 
-def main_score(  # pragma: no cover
+def main_score(
     data_dir: Path = DATA_DIR,
     out_dir: Path = FF.FEATURES_DIR,
     reports: Path = M.REPORTS_DIR,
