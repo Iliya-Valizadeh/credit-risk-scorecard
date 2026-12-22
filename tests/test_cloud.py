@@ -6,6 +6,7 @@ import importlib.util
 import sys
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 import numpy as np
 import pytest
@@ -42,7 +43,7 @@ def test_job_carries_only_locked_settings_and_compiles() -> None:
 
 def test_scores_for_different_people_are_not_joined(tmp_path: Path) -> None:
     collect = load("collect")
-    ids = {f"id_{p}": np.arange(3) for p in ("train", "cal", "test")}
+    ids: dict[str, Any] = {f"id_{p}": np.arange(3) for p in ("train", "cal", "test")}
     np.savez(tmp_path / "a.npz", test_lgbm=np.zeros(3), **ids)
     np.savez(tmp_path / "b.npz", test_network=np.ones(3), **ids)
     files = [tmp_path / "a.npz", tmp_path / "b.npz"]
