@@ -45,6 +45,20 @@ def test_noise_is_not_kept_and_does_not_move_the_start(data: dict[str, np.ndarra
     assert len(lines) == 2
 
 
+def test_strict_check_gives_the_builder_no_check_rows(data: dict[str, np.ndarray]) -> None:
+    y, fold, start = data["y"], data["fold"], data["start"]
+    seen: list[tuple[set[int], set[int]]] = []
+
+    def build(tr: np.ndarray, va: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        seen.append((set(tr.tolist()), set(va.tolist())))
+        return data["new"][tr], data["new"][va]
+
+    r = Q.check_outcome_group("new", build, y, fold, start)
+    assert len(seen) == 5 and all(not (tr & va) for tr, va in seen)
+    same = Q.check_group("new", data["new"], y, fold, start)
+    assert r.gain == pytest.approx(same.gain) and r.verdict == "adds signal"
+
+
 @pytest.mark.parametrize(
     ("folds", "shuffled", "expected"),
     [

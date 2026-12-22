@@ -35,10 +35,7 @@ def test_build_loans_has_one_numeric_row_per_loan(tmp_path: Path, source: str) -
     tables = full_synthetic_tables()
     for name, df in tables.items():
         df.to_csv(tmp_path / name, index=False)
-    try:
-        loans = L.build_loans(source, tmp_path)
-    except Exception as e:  # the small synthetic tables leave out some raw columns
-        pytest.skip(f"synthetic table is missing a raw column: {type(e).__name__}")
+    loans = L.build_loans(source, tmp_path)
     raw = tables[L.SOURCES[source]["csv"]]
     people = set(tables["application_train.csv"][ID_COL])
     assert len(loans) == raw[ID_COL].isin(people).sum()

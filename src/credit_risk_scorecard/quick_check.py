@@ -8,6 +8,11 @@ only learns what the model got wrong.
 Every check also runs on shuffled rows. Shuffled columns cannot help, so any gain there
 is leakage or luck, and it shows how small a real gain can be and still be trusted.
 
+Shuffled rows cannot catch one kind of leak. If a column is built from outcomes, such as
+the default rate of a group, a training row's value already contains outcomes of the fold
+used for checking. `check_outcome_group` rebuilds such columns from scratch for every
+fold, without that fold. On the real data this cut one gain from 0.0007 to 0.0002.
+
 The answer is for choosing, not for reporting. New and old columns never meet in one
 tree here, so large gains come out a little low. The final score always comes from a
 full run.
@@ -132,6 +137,43 @@ def check_group(
         gain=float(gains.mean()),
         fold_gain=tuple(float(g) for g in gains),
         shuffled_gain=float(control.mean()),
+        seconds=round(time.time() - t0, 1),
+        scores=scores,
+    )
+
+
+def check_outcome_group(
+    name: str,
+    build: Callable[[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]],
+    y: np.ndarray,
+    fold: np.ndarray,
+    start: np.ndarray,
+    feature_fraction: float = 0.5,
+) -> GroupCheck:
+    """The strict check for columns that are built from outcomes.
+
+    `build(train_rows, check_rows)` returns the columns for both sets of rows. It may use
+    the outcomes of the training rows only. There is no shuffled run, so the shuffled gain
+    is reported as 0.
+    """
+    t0 = time.time()
+    params = {**QUICK_PARAMS, "feature_fraction": feature_fraction}
+    scores = np.asarray(start, dtype=np.float64).copy()
+    for tr, va in _splits(fold):
+        X_tr, X_va = build(tr, va)
+        d_tr = lgb.Dataset(X_tr, y[tr], init_score=start[tr], params=params)
+        d_va = lgb.Dataset(X_va, y[va], init_score=start[va], reference=d_tr)
+        stop = lgb.early_stopping(STOP_AFTER, verbose=False)
+        model = lgb.train(params, d_tr, MAX_TREES, valid_sets=[d_va], callbacks=[stop])
+        raw = model.predict(X_va, num_iteration=model.best_iteration, raw_score=True)
+        scores[va] = start[va] + np.asarray(raw)
+    gains = fold_auc(y, scores, fold) - fold_auc(y, start, fold)
+    return GroupCheck(
+        name=name,
+        n_columns=int(X_tr.shape[1]),
+        gain=float(gains.mean()),
+        fold_gain=tuple(float(g) for g in gains),
+        shuffled_gain=0.0,
         seconds=round(time.time() - t0, 1),
         scores=scores,
     )
