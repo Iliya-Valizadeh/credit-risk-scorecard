@@ -24,7 +24,7 @@ The newest model. Its settings and weights were chosen on the train part and com
   ages 20 to 29 against the best-treated age band. That is below the 0.8 line. The scorecard's
   ratio for the same group is 0.601.
 - Scoring past loans one by one follows an idea from the
-  [17th place contest solution](https://github.com/NoxMoon/home-credit-default-risk). The quick check builds on FeatureBoost from the
+  [NoxMoon's contest solution](https://github.com/NoxMoon/home-credit-default-risk). The quick check builds on FeatureBoost from the
   [OpenFE paper](https://arxiv.org/abs/2211.12507).
 
 ## First models
