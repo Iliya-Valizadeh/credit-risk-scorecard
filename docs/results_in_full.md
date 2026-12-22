@@ -8,7 +8,7 @@ The newest model comes first. The earlier models and the checks on them follow.
 The newest model. Its settings and weights were chosen on the train part and committed in
 `68ff044` before the test part was scored.
 
-| Model | Weight | Test ROC-AUC | 95% interval |
+| Model | Weight | Test [ROC-AUC](glossary.md#roc-auc) | 95% interval |
 |---|---|---|---|
 | LightGBM | 40% | 0.8015 | 0.7952 to 0.8071 |
 | LightGBM with random splits | 10% | 0.8009 | 0.7947 to 0.8067 |
@@ -23,9 +23,9 @@ The newest model. Its settings and weights were chosen on the train part and com
 - At the 20% cutoff the ratio of approval rates is 0.907 for men against women. It is 0.726 for
   ages 20 to 29 against the best-treated age band. That is below the 0.8 line. The scorecard's
   ratio for the same group is 0.601.
-- Scoring past loans one by one follows an idea from the
-  [NoxMoon's contest solution](https://github.com/NoxMoon/home-credit-default-risk). The quick check builds on FeatureBoost from the
-  [OpenFE paper](https://arxiv.org/abs/2211.12507).
+- Scoring past loans one by one is an idea from
+  [NoxMoon's contest solution](https://github.com/NoxMoon/home-credit-default-risk). The quick
+  check builds on FeatureBoost from the [OpenFE paper](https://arxiv.org/abs/2211.12507).
 
 ## First models
 

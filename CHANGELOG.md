@@ -12,7 +12,7 @@ git tag.
   one, the interest rate hidden in the loan terms, and how unusual each outside score is
   for that person. A blend of models was chosen on the train part and written to
   `reports/full_protocol.json`, which was committed before the test part was scored. Test
-  ROC-AUC is 0.802, and version 2 has 0.790.
+  [ROC-AUC](docs/glossary.md#roc-auc) is 0.802, and version 2 has 0.790.
 - `quick_check.py` and `feature_search.py`: rate a new group of columns in seconds, next to
   the same columns with shuffled rows. See [ADR 0007](docs/decisions/0007-check-features-fast-and-train-elsewhere.md).
 - `cloud/`: trains the locked models in a private Kaggle notebook. The scores that come back
