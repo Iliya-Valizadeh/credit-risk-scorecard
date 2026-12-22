@@ -18,6 +18,7 @@ dependencies = [
     "python-dotenv==1.2.3",
     "duckdb>=2.0.1",
     "catboost>=1.2.10",
+    "xgboost>=3.2.0",
 ]
 
 [project.optional-dependencies]
