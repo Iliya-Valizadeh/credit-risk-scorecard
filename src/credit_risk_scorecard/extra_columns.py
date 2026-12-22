@@ -77,7 +77,11 @@ def cohort_new(keys: pd.DataFrame, y: np.ndarray, new_keys: pd.DataFrame) -> np.
 def score_surprise(
     X: np.ndarray, scores: pd.DataFrame, fold: np.ndarray, n_trees: int = 200
 ) -> np.ndarray:
-    """A guess and a gap for each outside score. A person is never in their own guess model."""
+    """A guess and a gap for each outside score. A person is never in their own guess model.
+
+    Fold -1 marks people outside the train part. Their guess comes from a model fitted on
+    the whole train part, and they never help to fit any guess.
+    """
     cols = []
     for name in SCORES:
         real = scores[name].to_numpy(dtype=np.float64)
@@ -85,7 +89,7 @@ def score_surprise(
         Z = np.column_stack([X, others]).astype(np.float32)
         guess = np.zeros(len(real))
         for k in np.unique(fold):
-            use = (fold != k) & ~np.isnan(real)
+            use = (fold != k) & (fold >= 0) & ~np.isnan(real)
             model = lgb.train(GUESS_PARAMS, lgb.Dataset(Z[use], real[use]), n_trees)
             guess[fold == k] = model.predict(Z[fold == k])
         cols += [guess, real - guess]
