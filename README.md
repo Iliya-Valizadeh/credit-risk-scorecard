@@ -94,7 +94,13 @@ go bad, and it was 4.11%.
 
 Two controls stay open. Nobody independent has reviewed the model, and the data has no dates to
 test it on later applicants. Every test, cause and fix is in an
-[Excel workbook](reports/control_pack.xlsx) and in [four slides](reports/control_pack.pptx).
+[Excel workbook](reports/control_pack.xlsx), in [four slides](reports/control_pack.pptx) and in
+a Power BI report. Picking an area or a severity filters the tests and the issues together.
+
+![Power BI page with the 15 control tests before and after the fixes and the log of seven issues. Five issues are closed and two are open.](power_bi/control_tests.png)
+
+The report loads its data straight from [this repo](power_bi/data.xlsx). Its
+[formulas](power_bi/model.tmdl) are here too.
 
 ![Predicted risk against the real default rate for ten equal groups of test applicants. The points sit close to the diagonal.](reports/figures/final_calibration.png)
 
@@ -183,7 +189,7 @@ The full ranked list has 38 items and is in [docs/whats_weak.md](docs/whats_weak
 | `Makefile` | One command for each step: setup, lint, test, eval, demo |
 | `models/` | Trained pipeline (`pipeline.joblib`), not committed; `make eval` rebuilds it |
 | `notebooks/` | Exploration notebooks (not used to make the reported numbers) |
-| `power_bi/` | The data behind the Power BI report and the script that builds it |
+| `power_bi/` | The Power BI report: a picture, its formulas, its data and the script that builds the data |
 | `reports/` | Generated results, including metrics.json |
 | `sql/` | A small example query; the feature SQL is in `features_full.py` |
 | `src/` | The package code |
