@@ -23,6 +23,8 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+from credit_risk_scorecard.rate_leak import without_rate
+
 HERE = Path(__file__).parent
 ROOT = HERE.parent
 TABLES = "credit-full-history-tables"
@@ -65,6 +67,7 @@ def main() -> None:
     parser.add_argument("job", choices=["tables", "practice", "refit", "contest"])
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     parser.add_argument("--models", nargs="*", default=[])
+    parser.add_argument("--without-rate", action="store_true", help="see rate_leak.py")
     parser.add_argument("--dry-run", action="store_true", help="write the files, send nothing")
     args = parser.parse_args()
 
@@ -79,6 +82,9 @@ def main() -> None:
         text = (ROOT / "reports" / "full_protocol.json").read_text(encoding="utf-8")
         values = settings(args.models, args.device, json.loads(text))
         slug = f"credit-full-history-{args.job}-{args.device}"
+        if args.without_rate:
+            values["columns"] = without_rate(values["columns"])  # type: ignore[arg-type]
+            slug += "-without-rate"
     shown = subprocess.run(
         ["kaggle", "config", "view"], capture_output=True, text=True, check=True
     ).stdout
