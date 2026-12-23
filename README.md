@@ -9,8 +9,8 @@ Credit data.
 This project scores loan applicants for the risk that they miss payments. The newest model
 reads each person's whole loan history. It ranks risk better than every version I built
 before it. I saved my final choice in public before I looked at the test results, so
-anyone can check that I didn't pick it after the fact. The project also checks
-if the scores match the real rate and if declines fall unevenly across gender and age.
+anyone can check that I didn't pick it after the fact. Then I tested it against the rules
+Canadian banks follow. It failed 6 of 15 checks, and I fixed 5 of them.
 
 ## Try it
 
@@ -69,8 +69,32 @@ What to know before you trust it:
   that point would not have it. So I trained the same model again without the 17 columns that
   show it. The ROC-AUC fell by 0.0027, with a 95% interval of 0.0015 to 0.0039. The result
   does not rest on the rate.
-- People aged 20 to 29 are approved less often. Their approval rate is 73% of the rate for the
-  best-treated age group, and 80% is the common line for a closer look.
+- As first built, it treated young people unevenly. The next part shows how I found that and
+  what it took to fix it.
+
+### Tested the way a bank tests a model
+
+A new Canadian rule for bank models starts on May 1, 2027. It is
+[OSFI Guideline E-23](https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/guideline-e-23-model-risk-management-2027).
+I wrote 15 controls from it and from Canadian consumer and human rights rules, and ran them on
+my own model. It passed 8. I found the cause of each failure, fixed what I could and tested
+again. Now it passes 13.
+
+| What was wrong | Before | After |
+|---|---|---|
+| Inputs that hold age, marital or family status | 42 | 0 |
+| Approval of people aged 20 to 29 against the best-treated age group | 73% | 81% |
+| Declined people with a reason only a programmer could read | 9,468 | 0 |
+| Declined people with a reason built from age or family status | 1,679 | 0 |
+| Largest gap between predicted and real risk in any tenth | 1.1 points | 0.8 points |
+
+Age was the surprise. Taking it out did not close the gap, because other inputs still follow
+age. Declining 12% of applicants and not 20% did. That has a cost: 5.17% of the approved loans
+go bad, and it was 4.11%.
+
+Two controls stay open. Nobody independent has reviewed the model, and the data has no dates to
+test it on later applicants. Every test, cause and fix is in an
+[Excel workbook](reports/control_pack.xlsx) and in [four slides](reports/control_pack.pptx).
 
 ![Predicted risk against the real default rate for ten equal groups of test applicants. The points sit close to the diagonal.](reports/figures/final_calibration.png)
 

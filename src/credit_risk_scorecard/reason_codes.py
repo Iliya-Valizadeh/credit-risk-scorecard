@@ -159,6 +159,67 @@ LABELS: dict[str, str] = {
     "CCF_CNT_DRAW_MEAN": "Average monthly drawings on credit cards",
     "CCF_L12_CNT_ATM_MEAN": "Monthly ATM card drawings in the last year",
     "CCF_PAY_TO_MIN_MEAN": "Card payments relative to the minimum due",
+    "loan_prev_mean": "Average risk of the applicant's earlier loans with this lender",
+    "loan_prev_max": "Risk of the riskiest earlier loan with this lender",
+    "loan_prev_min": "Risk of the safest earlier loan with this lender",
+    "loan_prev_last3": "Risk of the last three loans with this lender",
+    "loan_prev_recent_mean": "Risk of recent loans with this lender",
+    "loan_bureau_mean": "Average risk of the applicant's loans at other lenders",
+    "loan_bureau_max": "Risk of the riskiest loan at another lender",
+    "loan_bureau_last": "Risk of the latest loan at another lender",
+    "loan_bureau_last3": "Risk of the last three loans at other lenders",
+    "loan_bureau_recent_mean": "Risk of recent loans at other lenders",
+    "rate_total_cost": "Total of all payments relative to the loan amount",
+    "rate_now": "Estimated interest rate on this loan",
+    "rate_now_on_price": "Estimated interest rate based on the price of the goods",
+    "guess_ext_source_1": "Outside credit score 1 expected from the application form, age included",
+    "gap_ext_source_1": "Outside credit score 1 against what the application form suggests",
+    "gap_ext_source_2": "Outside credit score 2 against what the application form suggests",
+    "gap_ext_source_3": "Outside credit score 3 against what the application form suggests",
+    "AF_EXT1_DIV_AGE": "Outside credit score 1 per year of age",
+    "AF_ID_TO_BIRTH": "Time since the ID document was issued relative to age",
+    "AF_REG_TO_BIRTH": "Time since the registration was changed relative to age",
+    "AF_EXT_SUM": "Sum of the outside credit scores",
+    "AF_DEF30_RATIO": "Share of the applicant's contacts who pay 30 days late",
+    "AF_DEF60_RATIO": "Share of the applicant's contacts who pay 60 days late",
+    "REG_CITY_NOT_LIVE_CITY": "Registered city being different from the home city",
+    "FLAG_WORK_PHONE": "Having given a work phone number",
+    "BF_L24_CREDIT_SUM": "Total credit opened at other lenders in the last 2 years",
+    "BF_L24_OVERDUE_MAX": "Largest overdue amount on credit opened elsewhere in the last 2 years",
+    "BF_L12_OVERDUE_MAX": "Largest overdue amount on credit opened elsewhere in the last year",
+    "BF_CC_DEBT_SUM": "Total credit card debt at other lenders",
+    "BF_CC_DEBT_TO_CRED": "Card debt as a share of card credit at other lenders",
+    "BF_ACT_CREDIT_SUM": "Total open credit at other lenders",
+    "BF_ACT_MAX_OVERDUE_MAX": "Largest overdue amount ever on open credit at other lenders",
+    "BF_OVERDUE_MAX": "Largest amount overdue now at another lender",
+    "BF_DEBT_TO_CREDIT_MAX": "Highest debt as a share of credit on one outside loan",
+    "BF_CLS_EARLY_PAYOFF_MAX": "Longest time a closed outside loan ran past its planned end",
+    "BF_N_ACTIVE": "Number of open credits at other lenders",
+    "PF_APP_TERM_MAX": "Latest end date of an earlier approved loan",
+    "PF_RATE_MEAN": "Average interest cost on earlier applications",
+    "IF_TRUE_UNDERPAID_SUM": "Total amount underpaid on earlier instalments",
+    "IF_TRUE_PAY_RATIO_MIN": "Lowest share paid of any earlier instalment",
+    "IF_DAYS_SINCE_LATE": "Time since the last late instalment",
+    "IF_L12_AMT_PAY_SUM": "Total paid on instalments in the last year",
+    "IF_DBD_MAX": "Most days an earlier instalment was paid ahead of time",
+    "IF_LAST_LOAN_LATE_SHARE": "Share of instalments paid late on the most recent loan",
+    "POSF_L12_FUTURE_MEAN": "Average instalments left on point-of-sale loans in the last year",
+    "POSF_ACT_FUTURE_MAX": "Most instalments left on an open point-of-sale loan",
+    "POSF_LAST_FUTURE": "Instalments left on the latest point-of-sale loan",
+    "POSF_L24_DPD_MEAN": "Average days past due on point-of-sale loans in the last 2 years",
+    "POSF_L24_DPD_DEF_MEAN": "Serious days past due on point-of-sale loans in the last 2 years",
+    "CCF_L6_ATM_SUM": "Cash taken out on credit cards in the last 6 months",
+    "CCF_L6_CNT_ATM_MEAN": "Monthly cash withdrawals on credit cards in the last 6 months",
+    "CCF_TREND_BAL_L6": "Card balance in the last 6 months relative to its usual level",
+    "CCF_TREND_UTIL_L12": "Card use in the last year relative to its usual level",
+    "CCF_PAY_MAX": "Largest monthly card payment",
+    "CCF_DRAW_PER_TXN_MEAN": "Average amount per card purchase or withdrawal",
+    "AF_EXT_DIFF_13": "Outside credit score 1 minus outside credit score 3",
+    "BF_L12_CREDIT_SUM": "Total credit opened at other lenders in the last year",
+    "BF_LIMIT_UTIL_MEAN": "Average share of the credit limit used at other lenders",
+    "BF_OVERDUE_SUM": "Total amount overdue now at other lenders",
+    "IF_DBD_SUM": "Total days that earlier instalments were paid ahead of time",
+    "IF_TRUE_L12_UNDERPAID": "Share of instalments underpaid in the last year",
     "XF_TOTAL_DEBT_TO_INCOME": "Total debt relative to income",
     "XF_BUR_ACT_DEBT_TO_INCOME": "Active outside debt relative to income",
     "XF_EXT_DIV_PREV_RATE": "Outside credit score relative to prior loan interest rate",
@@ -211,6 +272,25 @@ def humanize(name: str) -> str:
 def label_for(name: str) -> str:
     """The plain-English label of a numeric feature."""
     return LABELS.get(bare(name)) or CATEGORY_LABELS.get(bare(name)) or humanize(name)
+
+
+def has_label(name: str) -> bool:
+    """True if a person can read the reason, so it does not fall back to the column's code."""
+    code = bare(name)
+    known = (*LABELS, *CATEGORY_LABELS)
+    return code in known or any(code.startswith(f"{c}_") for c in CATEGORY_LABELS)
+
+
+def refresh_labels(frame: pd.DataFrame) -> pd.DataFrame:
+    """Swap every fallback label in a saved table of reasons for its plain one."""
+    out = frame.copy()
+    pairs = [(c, c.replace("feature_", "reason_")) for c in out if str(c).startswith("feature_")]
+    for feature, reason in pairs:
+        out[reason] = [
+            label_for(f) + text.removeprefix(humanize(f)) if text.startswith(humanize(f)) else text
+            for f, text in zip(out[feature], out[reason], strict=True)
+        ]
+    return out
 
 
 def split_category(name: str) -> tuple[str, str] | None:

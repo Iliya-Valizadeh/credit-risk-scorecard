@@ -5,7 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import duckdb
 import numpy as np
+import pandas as pd
+import pytest
+from sklearn.metrics import roc_auc_score
 
 from credit_risk_scorecard import rate_leak as R
 
@@ -49,3 +53,33 @@ def test_compare_lines_people_up_by_id(tmp_path: Path) -> None:
     out = R.compare(ids, y, tmp_path / "a.npz", tmp_path / "b.npz")
     assert out["drop"] == 0
     assert out["roc_auc"]["with_rate"] > 0.8
+
+
+def test_the_whole_check_runs_on_saved_scores(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rng = np.random.default_rng(0)
+    ids, y = np.arange(400) + 1000, (rng.random(400) < 0.2).astype(int)
+    good = np.clip(0.2 + 0.3 * (y - 0.2) + rng.normal(0, 0.1, 400), 0.01, 0.99)
+    features, reports = tmp_path / "data" / "features", tmp_path / "reports"
+    features.mkdir(parents=True)
+    (reports / "figures").mkdir(parents=True)
+    table = pd.DataFrame({"SK_ID_CURR": ids, "TARGET": y, "full_pd": good})
+    with duckdb.connect() as con:
+        con.register("t", table)
+        con.execute(f"COPY t TO '{(features / 'full_scores_test.parquet').as_posix()}'")
+    # The two score files list the same people in another order.
+    turn = rng.permutation(400)
+    np.savez(features / "full_refit_scores.npz", id_test=ids[turn], test_lgbm=good[turn])
+    np.savez(features / "no_rate_scores.npz", id_test=ids, test_lgbm=rng.random(400))
+    columns = ["num__AMT_ANNUITY", "rate_past_mean", "num__AMT_CREDIT"]
+    protocol = json.dumps({"features": {"selected_features": columns}})
+    (reports / "full_protocol.json").write_text(protocol, encoding="utf-8")
+    monkeypatch.setattr(R, "ROOT", tmp_path)
+    monkeypatch.setattr(R, "DATA_DIR", tmp_path / "data")
+    R.main()
+    saved = json.loads((reports / "rate_leak.json").read_text(encoding="utf-8"))
+    assert saved["without_rate"]["columns_removed"] == 1
+    assert saved["without_rate"]["drop"] > 0.2
+    assert saved["without_rate"]["roc_auc"]["with_rate"] == pytest.approx(roc_auc_score(y, good))
+    assert (reports / "figures" / "final_calibration.png").exists()

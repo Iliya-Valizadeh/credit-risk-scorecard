@@ -19,6 +19,8 @@ dependencies = [
     "duckdb>=2.0.1",
     "catboost>=1.2.10",
     "xgboost>=3.2.0",
+    "openpyxl>=3.1.5",
+    "python-pptx>=1.0.2",
 ]
 
 [project.optional-dependencies]
@@ -84,3 +86,8 @@ python_version = "3.11"
 strict = true
 ignore_missing_imports = true
 files = ["src", "tests"]
+
+# python-pptx has inline types for only part of its code.
+[[tool.mypy.overrides]]
+module = ["credit_risk_scorecard.control_pack"]
+disallow_untyped_calls = false

@@ -11,6 +11,7 @@ Facts to look up: make targets, scripts, files and settings.
 | `make test` | Runs pytest with a coverage report for `src/` |
 | `make eval` | Runs `model`, then `gender_check`, then `logreg_check`; needs the Kaggle data |
 | `make eval-extra` | Runs `weighting_check`, then `split_check` (about 25 minutes); needs the Kaggle data | <!-- not-a-claim -->
+| `make pack` | Builds the Excel workbook and the slides from the control tests, with no data needed |
 | `make demo` | Runs the real pipeline on synthetic applicants, with no download or key needed |
 | `make check-docs` | Runs the claims, readability, writing style, link and README checks |
 | `make all` | Runs every step above, in order |
@@ -35,6 +36,9 @@ Facts to look up: make targets, scripts, files and settings.
 | `data_load.py` | `python -m credit_risk_scorecard.data_load` | Loads the CSV into PostgreSQL, for `model.py --from-db` |
 | `config.py` | (imported, not run directly) | Paths, the random seed, and the database connection string |
 | `rate_leak.py` | `python -m credit_risk_scorecard.rate_leak` | Scores the LightGBM trained without the current loan's rate, payment and length, and draws the final model's calibration. Writes `reports/rate_leak.json` |
+| `age_fix.py` | `python -m credit_risk_scorecard.age_fix` | Scores the LightGBM trained without age, marital and family status, and finds the [decline rate](glossary.md#decline-rate) where every age group passes. Writes `reports/age_fix.json` |
+| `control_tests.py` | `python -m credit_risk_scorecard.control_tests first` or `second` | Runs the 15 controls before or after the fixes. Writes `reports/control_tests.json` and `.csv` |
+| `control_pack.py` | `python -m credit_risk_scorecard.control_pack` | Turns the control tests into an Excel workbook and slides, for `make pack` |
 
 `model.py` also takes `--sample N` for a quick run on a stratified sample, and
 `--from-db` to read from PostgreSQL instead of the CSV.

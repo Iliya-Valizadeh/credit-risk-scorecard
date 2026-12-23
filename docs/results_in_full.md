@@ -599,7 +599,7 @@ In every age band, the mean calibrated PD is close to the observed default rate 
 the table). Age is also a prohibited ground of
 discrimination under the Canadian Human Rights Act. I've left `DAYS_BIRTH` in and
 reported its effect; whether a lender could use it is a legal question this repo
-doesn't answer.
+doesn't answer. The newest model was trained again without it. The README has that result.
 
 ## What the model relies on
 

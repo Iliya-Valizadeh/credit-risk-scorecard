@@ -1,0 +1,332 @@
+{
+  "rule_saved_at": "2026-12-23T20:15:46+00:00",
+  "scored_at": "2026-12-23T20:33:09+00:00",
+  "columns_removed": {
+    "open_age": 12,
+    "hidden_age": 6,
+    "family": 24
+  },
+  "roc_auc": {
+    "before": 0.8015028436524274,
+    "without_age": 0.7995284298804355,
+    "without_age_and_family": 0.7989610085697694
+  },
+  "roc_auc_drop_interval": {
+    "without_age": {
+      "lo": 0.0011046695955564234,
+      "hi": 0.002834154198573205
+    },
+    "without_age_and_family": {
+      "lo": 0.0016037214156219143,
+      "hi": 0.0034407524172041905
+    }
+  },
+  "rules": {
+    "before": {
+      "rate": 0.2,
+      "declined": 0.19615303318537308,
+      "bad_rate_among_approved": 0.041080928012297985,
+      "bad_loans_caught": 0.5909365558912387,
+      "lowest_ratio": 0.7246884580666846,
+      "lowest_ratio_interval": [
+        0.713203900203044,
+        0.7368070207574284
+      ],
+      "lowest_group": "20-29",
+      "passes": false,
+      "by_age": [
+        {
+          "group": "20-29",
+          "n": 8975,
+          "approval_rate": 0.6687465181058496,
+          "default_rate": 0.1150974930362117,
+          "default_rate_approved": 0.05064978340553149,
+          "adverse_impact_ratio": 0.7246884580666846,
+          "below_four_fifths": true
+        },
+        {
+          "group": "30-44",
+          "n": 24664,
+          "approval_rate": 0.7759892961401232,
+          "default_rate": 0.0896042815439507,
+          "default_rate_approved": 0.04237420972882596,
+          "adverse_impact_ratio": 0.8409023019496732,
+          "below_four_fifths": false
+        },
+        {
+          "group": "45-59",
+          "n": 20778,
+          "approval_rate": 0.8547020887477139,
+          "default_rate": 0.06646452979112523,
+          "default_rate_approved": 0.03868461061996734,
+          "adverse_impact_ratio": 0.9261995719324516,
+          "below_four_fifths": false
+        },
+        {
+          "group": "60+",
+          "n": 7086,
+          "approval_rate": 0.9228055320349986,
+          "default_rate": 0.04812305955405024,
+          "default_rate_approved": 0.03502064535861753,
+          "adverse_impact_ratio": 1.0,
+          "below_four_fifths": false
+        }
+      ]
+    },
+    "before_fewer_declines": {
+      "rate": 0.13,
+      "declined": 0.12781490333804854,
+      "bad_rate_among_approved": 0.04988628313634838,
+      "bad_loans_caught": 0.4610271903323263,
+      "lowest_ratio": 0.8123303507877515,
+      "lowest_ratio_interval": [
+        0.8023311161414708,
+        0.8225262852448585
+      ],
+      "lowest_group": "20-29",
+      "passes": true,
+      "by_age": [
+        {
+          "group": "20-29",
+          "n": 8975,
+          "approval_rate": 0.7779387186629526,
+          "default_rate": 0.1150974930362117,
+          "default_rate_approved": 0.0633056430822114,
+          "adverse_impact_ratio": 0.8123303507877515,
+          "below_four_fifths": false
+        },
+        {
+          "group": "30-44",
+          "n": 24664,
+          "approval_rate": 0.8509163152773273,
+          "default_rate": 0.0896042815439507,
+          "default_rate_approved": 0.05279458712536332,
+          "adverse_impact_ratio": 0.8885341895159359,
+          "below_four_fifths": false
+        },
+        {
+          "group": "45-59",
+          "n": 20778,
+          "approval_rate": 0.908990278178843,
+          "default_rate": 0.06646452979112523,
+          "default_rate_approved": 0.045533965161222004,
+          "adverse_impact_ratio": 0.9491755247826822,
+          "below_four_fifths": false
+        },
+        {
+          "group": "60+",
+          "n": 7086,
+          "approval_rate": 0.9576629974597799,
+          "default_rate": 0.04812305955405024,
+          "default_rate_approved": 0.03919834954317713,
+          "adverse_impact_ratio": 1.0,
+          "below_four_fifths": false
+        }
+      ]
+    },
+    "without_age": {
+      "rate": 0.2,
+      "declined": 0.1963481456189129,
+      "bad_rate_among_approved": 0.04181924858882797,
+      "bad_loans_caught": 0.5836858006042296,
+      "lowest_ratio": 0.7072740128712379,
+      "lowest_ratio_interval": [
+        0.6954531177425701,
+        0.7198176843009658
+      ],
+      "lowest_group": "20-29",
+      "passes": false,
+      "by_age": [
+        {
+          "group": "20-29",
+          "n": 8975,
+          "approval_rate": 0.6495821727019498,
+          "default_rate": 0.1150974930362117,
+          "default_rate_approved": 0.05231560891938251,
+          "adverse_impact_ratio": 0.7072740128712379,
+          "below_four_fifths": true
+        },
+        {
+          "group": "30-44",
+          "n": 24664,
+          "approval_rate": 0.784625364904314,
+          "default_rate": 0.0896042815439507,
+          "default_rate_approved": 0.04366473749483257,
+          "adverse_impact_ratio": 0.8543108997713535,
+          "below_four_fifths": false
+        },
+        {
+          "group": "45-59",
+          "n": 20778,
+          "approval_rate": 0.8536432765424968,
+          "default_rate": 0.06646452979112523,
+          "default_rate_approved": 0.039014489485256806,
+          "adverse_impact_ratio": 0.9294585521788772,
+          "below_four_fifths": false
+        },
+        {
+          "group": "60+",
+          "n": 7086,
+          "approval_rate": 0.9184307084391758,
+          "default_rate": 0.04812305955405024,
+          "default_rate_approved": 0.03457283343577136,
+          "adverse_impact_ratio": 1.0,
+          "below_four_fifths": false
+        }
+      ]
+    },
+    "without_age_fewer_declines": {
+      "rate": 0.11,
+      "declined": 0.10744191340259825,
+      "bad_rate_among_approved": 0.0530831587576282,
+      "bad_loans_caught": 0.41309164149043304,
+      "lowest_ratio": 0.8223559668348308,
+      "lowest_ratio_interval": [
+        0.8126616336586684,
+        0.832440819849545
+      ],
+      "lowest_group": "20-29",
+      "passes": true,
+      "by_age": [
+        {
+          "group": "20-29",
+          "n": 8975,
+          "approval_rate": 0.7926462395543176,
+          "default_rate": 0.1150974930362117,
+          "default_rate_approved": 0.06634804610626933,
+          "adverse_impact_ratio": 0.8223559668348308,
+          "below_four_fifths": false
+        },
+        {
+          "group": "30-44",
+          "n": 24664,
+          "approval_rate": 0.8803924748621472,
+          "default_rate": 0.0896042815439507,
+          "default_rate_approved": 0.057796813115962055,
+          "adverse_impact_ratio": 0.9133910800692789,
+          "below_four_fifths": false
+        },
+        {
+          "group": "45-59",
+          "n": 20778,
+          "approval_rate": 0.9258350178072962,
+          "default_rate": 0.06646452979112523,
+          "default_rate_approved": 0.04766855538805427,
+          "adverse_impact_ratio": 0.960536886703148,
+          "below_four_fifths": false
+        },
+        {
+          "group": "60+",
+          "n": 7086,
+          "approval_rate": 0.9638724244990121,
+          "default_rate": 0.04812305955405024,
+          "default_rate_approved": 0.03953147877013177,
+          "adverse_impact_ratio": 1.0,
+          "below_four_fifths": false
+        }
+      ]
+    },
+    "without_age_and_family": {
+      "rate": 0.2,
+      "declined": 0.19694974228899403,
+      "bad_rate_among_approved": 0.04166835391779713,
+      "bad_loans_caught": 0.5854984894259819,
+      "lowest_ratio": 0.7091903852197285,
+      "lowest_ratio_interval": [
+        0.6970726143806307,
+        0.7212141679892035
+      ],
+      "lowest_group": "20-29",
+      "passes": false,
+      "by_age": [
+        {
+          "group": "20-29",
+          "n": 8975,
+          "approval_rate": 0.651142061281337,
+          "default_rate": 0.1150974930362117,
+          "default_rate_approved": 0.05270362765229295,
+          "adverse_impact_ratio": 0.7091903852197285,
+          "below_four_fifths": true
+        },
+        {
+          "group": "30-44",
+          "n": 24664,
+          "approval_rate": 0.7828819331819656,
+          "default_rate": 0.0896042815439507,
+          "default_rate_approved": 0.04324408307007095,
+          "adverse_impact_ratio": 0.852674666235384,
+          "below_four_fifths": false
+        },
+        {
+          "group": "45-59",
+          "n": 20778,
+          "approval_rate": 0.8533545095774376,
+          "default_rate": 0.06646452979112523,
+          "default_rate_approved": 0.03902769161355817,
+          "adverse_impact_ratio": 0.9294297655803447,
+          "below_four_fifths": false
+        },
+        {
+          "group": "60+",
+          "n": 7086,
+          "approval_rate": 0.9181484617555744,
+          "default_rate": 0.04812305955405024,
+          "default_rate_approved": 0.03427605287426991,
+          "adverse_impact_ratio": 1.0,
+          "below_four_fifths": false
+        }
+      ]
+    },
+    "without_age_and_family_fewer_declines": {
+      "rate": 0.12,
+      "declined": 0.11770157553290084,
+      "bad_rate_among_approved": 0.05171015774730945,
+      "bad_loans_caught": 0.4348439073514602,
+      "lowest_ratio": 0.8059942587616077,
+      "lowest_ratio_interval": [
+        0.7962621549957548,
+        0.8162077753072561
+      ],
+      "lowest_group": "20-29",
+      "passes": true,
+      "by_age": [
+        {
+          "group": "20-29",
+          "n": 8975,
+          "approval_rate": 0.7743732590529248,
+          "default_rate": 0.1150974930362117,
+          "default_rate_approved": 0.06330935251798561,
+          "adverse_impact_ratio": 0.8059942587616077,
+          "below_four_fifths": false
+        },
+        {
+          "group": "30-44",
+          "n": 24664,
+          "approval_rate": 0.8689993512812195,
+          "default_rate": 0.0896042815439507,
+          "default_rate_approved": 0.056175057154854664,
+          "adverse_impact_ratio": 0.904484342417556,
+          "below_four_fifths": false
+        },
+        {
+          "group": "45-59",
+          "n": 20778,
+          "approval_rate": 0.9179420540956781,
+          "default_rate": 0.06646452979112523,
+          "default_rate_approved": 0.04676768206365019,
+          "adverse_impact_ratio": 0.9554255868569294,
+          "below_four_fifths": false
+        },
+        {
+          "group": "60+",
+          "n": 7086,
+          "approval_rate": 0.960767710979396,
+          "default_rate": 0.04812305955405024,
+          "default_rate_approved": 0.03965922444183314,
+          "adverse_impact_ratio": 1.0,
+          "below_four_fifths": false
+        }
+      ]
+    }
+  }
+}

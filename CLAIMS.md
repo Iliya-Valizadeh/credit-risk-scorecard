@@ -135,6 +135,17 @@ one line by hand, add the comment `<!-- not-a-claim -->` to it.
 | Brier score of the final model, and of the same guess for everyone | 0.0647; 0.0742 | `reports/rate_leak.json#calibration` | `python -m credit_risk_scorecard.rate_leak` |
 | Columns that show this loan's rate, payment or length | 17 | `reports/rate_leak.json#without_rate.columns_removed` | `python -m credit_risk_scorecard.rate_leak` |
 | Full history approval ratios at the 20% cutoff: men against women, ages 20 to 29 against the best-treated band, scorecard for the same ages | 0.907; 0.726 (73%); 0.601 | `reports/full_bank_report.json#fairness` | `make score-full` |
+| Controls in total, passed at first, failed at first, fixed, passed now | 15; 8; 6; 5; 13 | `reports/control_summary.json` | `make pack` |
+| Inputs that hold age, marital or family status, before and after | 42; 0 | `reports/control_tests.json` | `python -m credit_risk_scorecard.control_tests` |
+| Approval of ages 20 to 29 against the best-treated band, before and after the fixes | 73%; 81% | `reports/control_tests.json` | `python -m credit_risk_scorecard.control_tests` |
+| Declined people with a coded reason, and with a reason from age or family status, before the fixes | 9,468; 1,679 | `reports/control_tests.json` | `python -m credit_risk_scorecard.control_tests` |
+| Largest gap between predicted and real risk in any tenth, before and after | 1.1; 0.8 points | `reports/control_tests.json` | `python -m credit_risk_scorecard.control_tests` |
+| Decline rate before and after the age fix | 20%; 12% | `reports/age_fix.json#rules` | `python -m credit_risk_scorecard.age_fix` |
+| Approved loans that go bad with one LightGBM, before and after the age fix | 4.11%; 5.17% | `reports/age_fix.json#rules` | `python -m credit_risk_scorecard.age_fix` |
+| Approval ratio of ages 20 to 29 with one LightGBM: as built, without age and family status, and with fewer declines | 0.725; 0.709; 0.806 | `reports/age_fix.json#rules` | `python -m credit_risk_scorecard.age_fix` |
+| Its 95% interval after the fix | 0.796 to 0.816 | `reports/age_fix.json#rules` | `python -m credit_risk_scorecard.age_fix` |
+| Test ROC-AUC without age and family status, and the paired 95% interval of the drop | 0.799; 0.0016 to 0.0034 | `reports/age_fix.json` | `python -m credit_risk_scorecard.age_fix` |
+| Inputs taken out: open age, hidden age, family | 12; 6; 24 | `reports/age_fix.json#columns_removed` | `python -m credit_risk_scorecard.age_fix` |
 
 Numbers not traced above are marked `<!-- not-a-claim -->` in place, for one of three
 reasons:
