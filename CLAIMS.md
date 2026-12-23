@@ -130,6 +130,10 @@ one line by hand, add the comment `<!-- not-a-claim -->` to it.
 | Full history blend weights (LightGBM, random splits, XGBoost, network) | 40%; 10%; 30%; 20% | `reports/full_protocol.json#blend` | `make score-full` |
 | Full history blend minus one LightGBM, then one LightGBM minus version 2, on the test part | 0.0005; 0.0000 to 0.0011; 0.0113 | `reports/full_final.json#differences` | `make score-full` |
 | Full history calibration on the test part (Brier, ECE) | 0.0647; 0.0038 | `reports/full_final.json#calibration` | `make score-full` |
+| One LightGBM with and without this loan's rate, payment and length: test ROC-AUC with 95% interval | 0.802; 0.795 to 0.807; 0.799; 0.792 to 0.804 | `reports/rate_leak.json#without_rate` | `python -m credit_risk_scorecard.rate_leak` |
+| Drop in ROC-AUC without them, paired 95% interval | 0.0027; 0.0015 to 0.0039 | `reports/rate_leak.json#without_rate` | `python -m credit_risk_scorecard.rate_leak` |
+| Brier score of the final model, and of the same guess for everyone | 0.0647; 0.0742 | `reports/rate_leak.json#calibration` | `python -m credit_risk_scorecard.rate_leak` |
+| Columns that show this loan's rate, payment or length | 17 | `reports/rate_leak.json#without_rate.columns_removed` | `python -m credit_risk_scorecard.rate_leak` |
 | Full history approval ratios at the 20% cutoff: men against women, ages 20 to 29 against the best-treated band, scorecard for the same ages | 0.907; 0.726 (73%); 0.601 | `reports/full_bank_report.json#fairness` | `make score-full` |
 
 Numbers not traced above are marked `<!-- not-a-claim -->` in place, for one of three

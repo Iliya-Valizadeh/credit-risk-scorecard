@@ -17,6 +17,7 @@ from typing import Any
 
 import duckdb
 import numpy as np
+from sklearn.metrics import roc_auc_score
 
 from . import evaluate as E
 from .config import DATA_DIR, ROOT
@@ -59,9 +60,9 @@ def calibration_bins(y: np.ndarray, p: np.ndarray, n_bins: int = N_BINS) -> list
 
 def main() -> None:
     folder = DATA_DIR / "features"
-    rows = duckdb.sql(
-        f"SELECT SK_ID_CURR, TARGET, full_pd FROM '{(folder / 'full_scores_test.parquet').as_posix()}'"
-    ).fetchnumpy()
+    path = (folder / "full_scores_test.parquet").as_posix()
+    with duckdb.connect() as con:
+        rows = con.execute(f"SELECT SK_ID_CURR, TARGET, full_pd FROM '{path}'").fetchnumpy()
     ids, y = np.asarray(rows["SK_ID_CURR"]), np.asarray(rows["TARGET"], dtype=int)
     p = np.asarray(rows["full_pd"], dtype=float)
     base = float(y.mean())
@@ -79,6 +80,9 @@ def main() -> None:
     new = folder / "no_rate_scores.npz"
     if new.exists():
         out["without_rate"] = compare(ids, y, folder / "full_refit_scores.npz", new)
+        protocol = json.loads((ROOT / "reports" / "full_protocol.json").read_text(encoding="utf-8"))
+        columns = protocol["features"]["selected_features"]
+        out["without_rate"]["columns_removed"] = len(columns) - len(without_rate(columns))
     text = json.dumps(out, indent=2) + "\n"
     (ROOT / "reports" / "rate_leak.json").write_text(text, encoding="utf-8")
     print(text)
@@ -92,7 +96,7 @@ def compare(ids: np.ndarray, y: np.ndarray, full: Path, new: Path) -> dict[str, 
         at = {int(i): k for k, i in enumerate(z["id_test"])}
         scores[name] = np.asarray(z["test_lgbm"], dtype=float)[[at[int(i)] for i in ids]]
     ci = E.bootstrap_ci(y, scores, n_boot=300, seed=42, diff=("with_rate", "without_rate"))
-    auc = {k: float(E.roc_auc_score(y, v)) for k, v in scores.items()}
+    auc = {k: float(roc_auc_score(y, v)) for k, v in scores.items()}
     return {
         "roc_auc": auc,
         "ci": ci,

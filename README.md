@@ -36,7 +36,9 @@ The newest model ranks risk better than every earlier version here. Its test
 | LightGBM, application form only | 0.769 | 0.762 to 0.775 |
 | Loan history added, tuned | 0.782 | 0.775 to 0.788 |
 | Version 2 | 0.790 | 0.784 to 0.796 |
-| Full loan history | 0.802 | 0.796 to 0.808 |
+| Full loan history, blend of four models | 0.802 | 0.796 to 0.808 |
+| Full loan history, one LightGBM | 0.802 | 0.795 to 0.807 |
+| The same LightGBM without this loan's rate, payment or length | 0.799 | 0.792 to 0.804 |
 
 The gain over version 2 is 0.0119, with a paired 95% interval of 0.0094 to 0.0144.
 
@@ -45,6 +47,7 @@ What that means for lending, if the riskiest 20% of applicants are declined:
 - It finds 59.7% of the people who later had payment trouble. Version 2 found 56.6%.
 - Only 4.06% of the approved loans had trouble. With version 2 it was 4.35%.
 - The average predicted risk is 8.1%. The real rate is 8.1%.
+- The [Brier score](docs/glossary.md#brier-score) is 0.0647. Giving everyone the average rate would score 0.0742, and lower is better.
 
 How I got there:
 
@@ -62,15 +65,18 @@ What to know before you trust it:
 - The blend is only 0.0005 better than one LightGBM on its own. A bank would probably pick
   the single model because it is easier to explain.
 - The earlier versions were scored on the same test part, so a fresh one would be better proof.
-- The lender may have set the interest rate after judging the person. A model used before
-  that point would not have it.
+- The lender may have set the interest rate after judging the person, and a model used before
+  that point would not have it. So I trained the same model again without the 17 columns that
+  show it. The ROC-AUC fell by 0.0027, with a 95% interval of 0.0015 to 0.0039. The result
+  does not rest on the rate.
 - People aged 20 to 29 are approved less often. Their approval rate is 73% of the rate for the
   best-treated age group, and 80% is the common line for a closer look.
 
-![Raw score against calibrated probability, compared with the observed default rate](reports/figures/calibration.png)
+![Predicted risk against the real default rate for ten equal groups of test applicants. The points sit close to the diagonal.](reports/figures/final_calibration.png)
 
-The chart is from the first model. Its raw score said the average applicant had a 40% chance
-of missing payments, when the real rate is 8%. The [calibrated](docs/glossary.md#calibration) score fixed that.
+Each point is a tenth of the test applicants, from the safest to the riskiest. On the dashed
+line, the predicted risk equals the real rate. The first model was far off that line: its raw
+score said 40% for the average applicant, when the real rate is 8%. [Calibration](docs/glossary.md#calibration) fixed that.
 
 Every earlier model and check is in [results in full](docs/results_in_full.md). It covers the
 [baseline](docs/glossary.md#baseline), fairness by gender and age, reasons for a decline and the scorecard points.
@@ -118,8 +124,8 @@ The three limits most likely to change the headline result, from
    how the model would do on next year's applicants.
 2. The newest model is one of several that have been scored on this test part. I locked each
    choice first, but a fresh test part would be better proof.
-3. The interest rate hidden in the loan terms may carry some of the lender's own opinion. A
-   lender that sets the rate after judging the risk would not have it in time.
+3. The applicants are Home Credit's, not a Canadian lender's, and the target is payment
+   trouble, not a formal default. A real lender would have to train and test it again.
 
 The saved pipeline and the app still use only the application form. The model shouldn't be
 used for pricing, collections or any real lending decision. See

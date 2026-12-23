@@ -8,6 +8,10 @@ git tag.
 
 ### Added
 
+- `rate_leak.py` (2026-12-22): the locked LightGBM trained again without the 17 columns that
+  show the current loan's rate, payment or length. Test [ROC-AUC](docs/glossary.md#roc-auc)
+  goes from 0.802 to 0.799. The README chart now shows the [calibration](docs/glossary.md#calibration)
+  of the final model.
 - Full loan history (2026-12-22): features from all seven tables, past loans scored one by
   one, the interest rate hidden in the loan terms, and how unusual each outside score is
   for that person. A blend of models was chosen on the train part and written to

@@ -34,6 +34,7 @@ Facts to look up: make targets, scripts, files and settings.
 | `synthetic.py` | (imported, not run directly) | Makes the synthetic applicants used by `demo.py` and the tests |
 | `data_load.py` | `python -m credit_risk_scorecard.data_load` | Loads the CSV into PostgreSQL, for `model.py --from-db` |
 | `config.py` | (imported, not run directly) | Paths, the random seed, and the database connection string |
+| `rate_leak.py` | `python -m credit_risk_scorecard.rate_leak` | Scores the LightGBM trained without the current loan's rate, payment and length, and draws the final model's calibration. Writes `reports/rate_leak.json` |
 
 `model.py` also takes `--sample N` for a quick run on a stratified sample, and
 `--from-db` to read from PostgreSQL instead of the CSV.
