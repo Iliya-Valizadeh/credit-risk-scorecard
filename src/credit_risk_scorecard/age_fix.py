@@ -1,23 +1,28 @@
 """Can the age gap be closed, and what does closing it cost?
 
 The final model approves people aged 20 to 29 at 73% of the rate of the best-treated age
-group. The common line for a closer look is 80%. This check tries two fixes and says
-before the run what counts as a pass.
+group. The common line for a closer look is 80%. This check tries fixes and says before
+any new model has given a result what counts as a pass.
 
-The rule, written before the new model was trained:
+The rule:
   1. Pass means every age group is approved at 80% or more of the best group's rate.
   2. Fix one takes out every input that holds age and keeps the 20% decline rate.
-  3. Fix two also declines fewer people. It steps down from 20% one point at a time and
-     stops at the first rate that passes on the calibration part. No outcome is used.
-  4. The test part then shows the pass or fail and the cost in bad loans, once per fix.
-  5. No group gets its own cutoff. Treating people by age is the problem, not the fix.
+  3. Fix two also takes out marital and family status, which Canadian human rights law
+     protects as well.
+  4. Each model is also tried with fewer declines. The rate steps down from 20% one point
+     at a time and stops at the first one that passes on the calibration part. No outcome
+     is used for that.
+  5. The test part then shows the pass or fail and the cost in bad loans, once per fix.
+  6. No group gets its own cutoff. Treating people by age is the problem, not the fix.
 
-Three of the inputs hide age. A helper model guesses each outside credit score from the
-application form, and the form has the birth date in it.
+Six of the inputs hide age. A helper model guesses each outside credit score from the
+application form, and the form has the birth date in it. The guess holds age, and so does
+the gap between the guess and the real score.
 
 The refit is the single LightGBM with the locked settings, so the "before" here is that
 model too, not the blend. It runs on Kaggle:
-`python cloud/send.py refit --models lgbm --without-age`.
+`python cloud/send.py refit --models lgbm --without-age`, then the same with
+`--without-family` added.
 """
 
 from __future__ import annotations
@@ -50,15 +55,41 @@ OPEN_AGE_COLUMNS = (
     "AF_EXT_MEAN_DIV_AGE",
     "AF_EXT1_DIV_AGE",
 )
-HIDDEN_AGE_COLUMNS = ("guess_ext_source_1", "guess_ext_source_2", "guess_ext_source_3")
+HIDDEN_AGE_COLUMNS = tuple(f"{kind}_ext_source_{i}" for i in (1, 2, 3) for kind in ("guess", "gap"))
+FAMILY_COLUMNS = (
+    "num__CNT_CHILDREN",
+    "num__CNT_FAM_MEMBERS",
+    "cat__NAME_INCOME_TYPE_Maternity leave",
+    "AF_INCOME_PER_PERSON",
+    "AF_INCOME_PER_CHILD",
+    "AF_CHILDREN_RATIO",
+    "AF_N_ADULTS",
+    "AF_CREDIT_PER_PERSON",
+    "AF_ANNUITY_PER_PERSON",
+)
+FAMILY_ANSWERS = ("NAME_FAMILY_STATUS", "NAME_TYPE_SUITE")  # the second names who came along
 START_RATE = 0.20
 STEP = 0.01
 N_BOOT = 1000
+SCORES = {
+    "before": "full_refit_scores.npz",
+    "without_age": "no_age_scores.npz",
+    "without_age_and_family": "no_age_family_scores.npz",
+}
 
 
 def without_age(columns: list[str]) -> list[str]:
     drop = {*OPEN_AGE_COLUMNS, *HIDDEN_AGE_COLUMNS}
     return [c for c in columns if c not in drop]
+
+
+def shows_family(column: str) -> bool:
+    """True if a column holds marital status, children or household size."""
+    return column in FAMILY_COLUMNS or any(name in column for name in FAMILY_ANSWERS)
+
+
+def without_family(columns: list[str]) -> list[str]:
+    return [c for c in columns if not shows_family(c)]
 
 
 def lowest_ratio(bands: np.ndarray, declined: np.ndarray) -> float:
@@ -103,25 +134,35 @@ def outcome(
 def compare(
     y: np.ndarray,
     bands: dict[str, np.ndarray],
-    before: dict[str, np.ndarray],
-    after: dict[str, np.ndarray],
+    models: dict[str, dict[str, np.ndarray]],
     n_boot: int = N_BOOT,
 ) -> dict[str, Any]:
-    """Every rule on the same people. Scores and bands come as {"cal": ..., "test": ...}."""
+    """Every rule on the same people. The first model is the one the others are held against.
 
-    def at(score: dict[str, np.ndarray], rate: float) -> dict[str, Any]:
-        cutoff = float(np.quantile(score["cal"], 1 - rate))
-        return {"rate": rate, **outcome(y, bands["test"], score["test"] >= cutoff, n_boot)}
-
-    rules = {"before": at(before, START_RATE), "without_age": at(after, START_RATE)}
-    for name, score in (("before_fewer_declines", before), ("without_age_fewer_declines", after)):
-        rate = first_rate_that_passes(score["cal"], bands["cal"])
-        if rate is not None:
-            rules[name] = at(score, rate)
-    scores = {"before": before["test"], "without_age": after["test"]}
+    Bands and the scores of each model come as {"cal": ..., "test": ...}.
+    """
+    rules: dict[str, Any] = {}
+    for name, score in models.items():
+        fewer = first_rate_that_passes(score["cal"], bands["cal"])
+        rates = {name: START_RATE, f"{name}_fewer_declines": fewer}
+        for rule, rate in rates.items():
+            if rate is None or (rule != name and rate == START_RATE):
+                continue
+            cutoff = float(np.quantile(score["cal"], 1 - rate))
+            declined = score["test"] >= cutoff
+            rules[rule] = {"rate": rate, **outcome(y, bands["test"], declined, n_boot)}
+    first = next(iter(models))
+    tests = {name: score["test"] for name, score in models.items()}
+    drops = {
+        name: E.bootstrap_ci(y, {first: tests[first], name: s}, n_boot=n_boot, diff=(first, name))[
+            "diff"
+        ]
+        for name, s in tests.items()
+        if name != first
+    }
     return {
-        "roc_auc": {k: float(roc_auc_score(y, v)) for k, v in scores.items()},
-        "roc_auc_ci": E.bootstrap_ci(y, scores, n_boot=n_boot, diff=("before", "without_age")),
+        "roc_auc": {k: float(roc_auc_score(y, v)) for k, v in tests.items()},
+        "roc_auc_drop_interval": drops,
         "rules": rules,
     }
 
@@ -150,10 +191,15 @@ def main() -> None:
             ids[part] = np.asarray(rows["SK_ID_CURR"])
             bands[part] = age_band(pd.Series(np.asarray(rows["DAYS_BIRTH"]))).to_numpy()
             y = np.asarray(rows["TARGET"], dtype=int)
-    before, after = load("full_refit_scores.npz", ids), load("no_age_scores.npz", ids)
+    protocol = json.loads((ROOT / "reports" / "full_protocol.json").read_text(encoding="utf-8"))
+    columns = protocol["features"]["selected_features"]
     out = {
-        "columns_removed": {"open": len(OPEN_AGE_COLUMNS), "hidden": len(HIDDEN_AGE_COLUMNS)},
-        **compare(y, bands, before, after),
+        "columns_removed": {
+            "open_age": len(OPEN_AGE_COLUMNS),
+            "hidden_age": len(HIDDEN_AGE_COLUMNS),
+            "family": len(columns) - len(without_family(columns)),
+        },
+        **compare(y, bands, {name: load(file, ids) for name, file in SCORES.items()}),
     }
     write(out, ROOT / "reports" / "age_fix.json")
 
@@ -162,7 +208,7 @@ def write(out: dict[str, Any], path: Path) -> None:
     path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     for name, rule in out["rules"].items():
         print(
-            f"{name:<28} declines {rule['declined']:.1%}, lowest ratio {rule['lowest_ratio']:.3f} "
+            f"{name:<38} declines {rule['declined']:.1%}, lowest ratio {rule['lowest_ratio']:.3f} "
             f"({rule['lowest_group']}), bad loans {rule['bad_rate_among_approved']:.2%}"
         )
 

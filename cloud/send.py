@@ -23,7 +23,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-from credit_risk_scorecard.age_fix import without_age
+from credit_risk_scorecard.age_fix import without_age, without_family
 from credit_risk_scorecard.rate_leak import without_rate
 
 HERE = Path(__file__).parent
@@ -70,6 +70,7 @@ def main() -> None:
     parser.add_argument("--models", nargs="*", default=[])
     parser.add_argument("--without-rate", action="store_true", help="see rate_leak.py")
     parser.add_argument("--without-age", action="store_true", help="see age_fix.py")
+    parser.add_argument("--without-family", action="store_true", help="see age_fix.py")
     parser.add_argument("--dry-run", action="store_true", help="write the files, send nothing")
     args = parser.parse_args()
 
@@ -90,6 +91,9 @@ def main() -> None:
         if args.without_age:
             values["columns"] = without_age(values["columns"])  # type: ignore[arg-type]
             slug += "-without-age"
+        if args.without_family:
+            values["columns"] = without_family(values["columns"])  # type: ignore[arg-type]
+            slug += "-and-family"
     shown = subprocess.run(
         ["kaggle", "config", "view"], capture_output=True, text=True, check=True
     ).stdout
