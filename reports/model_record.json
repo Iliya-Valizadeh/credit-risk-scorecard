@@ -1,0 +1,20 @@
+{
+  "Model ID": "CRS-FULL-1",
+  "Name": "Credit risk scorecard, full loan history",
+  "What it does": "Predicts the chance that a loan applicant has payment trouble, and declines the riskiest",
+  "Risk rating": "High. It decides who gets a loan, it is a machine learning model, and mistakes hurt people",
+  "Owner": "Iliya Valizadeh",
+  "Developer": "Iliya Valizadeh",
+  "Origin": "Built in this repo",
+  "Version": "Full history, December 2026",
+  "Date put into use": "Never. This is a study on public data",
+  "Reviewer": "None. The same person built and tested it",
+  "Approver": "None. It has never been put forward for use",
+  "Depends on": "Three outside credit scores, LightGBM and a helper model that guesses those scores",
+  "Data": "Home Credit Default Risk on Kaggle, 307,511 applicants, seven tables",
+  "Approved uses": "Study only. Not for real lending, pricing or collections",
+  "Known limits": "No application dates, one lender's customers, and payment trouble instead of a formal default",
+  "Last review": "2026-12-23, control test by the developer",
+  "Monitoring": "Not live. The limits to watch are in docs/model_card.md",
+  "Next review": "Before any new version is scored"
+}

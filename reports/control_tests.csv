@@ -1,0 +1,16 @@
+round,id,area,question,value,unit,limit,result,source
+first,D1,Data,Applicants with no score or more than one,0.0,people,0,Pass,"OSFI E-23, principle 3.2"
+first,D2,Data,"Fake job lengths (365,243 days) left in the data",0.0,people,0,Pass,"OSFI E-23, principle 3.2"
+first,M1,Model,Ranks risk at least as well as the floor (ROC-AUC),0.802,,0.762,Pass,"OSFI E-23, principle 3.6"
+first,M2,Model,Gap between predicted and real default rate,0.015,points,1,Pass,"OSFI E-23, principle 3.3"
+first,M3,Model,Largest such gap in any tenth of applicants,1.136,points,1,Fail,"OSFI E-23, principle 3.3"
+first,M4,Model,Largest such gap for any gender or age group,0.791,points,1,Pass,"OSFI E-23, principle 3.3"
+first,F1,Fairness,"Inputs that hold age, gender, marital or family status",42.0,inputs,0,Fail,"Canadian Human Rights Act, protected grounds"
+first,F2,Fairness,Lowest approval rate of any gender against the highest,90.739,%,80,Pass,Common 80% line
+first,F3,Fairness,Lowest approval rate of any age group against the highest,72.581,%,80,Fail,Common 80% line
+first,R1,Reasons,Declined people with no reason,0.0,people,0,Pass,"FCAC, information must be clear, simple and not misleading"
+first,R2,Reasons,Declined people with a reason in computer code,9468.0,people,0,Fail,"FCAC, information must be clear, simple and not misleading"
+first,R3,Reasons,Declined people with a reason built from a protected ground,1679.0,people,0,Fail,"Canadian Human Rights Act, protected grounds"
+first,G1,Governance,Hours between saving the choice and scoring the test,1.598,hours,0,Pass,"OSFI E-23, principle 3.4"
+first,G2,Governance,Blank lines in the model record,2.0,lines,0,Fail,"OSFI E-23, appendix 1"
+first,S1,Monitoring,Later time periods the model was tested on,,periods,1,Can't test,"OSFI E-23, principle 3.6"

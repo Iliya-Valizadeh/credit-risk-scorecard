@@ -93,7 +93,7 @@ def main() -> None:
             slug += "-without-age"
         if args.without_family:
             values["columns"] = without_family(values["columns"])  # type: ignore[arg-type]
-            slug += "-and-family"
+            slug += "-family"  # Kaggle allows 50 characters
     shown = subprocess.run(
         ["kaggle", "config", "view"], capture_output=True, text=True, check=True
     ).stdout
