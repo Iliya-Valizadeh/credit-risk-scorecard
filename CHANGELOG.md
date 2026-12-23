@@ -8,6 +8,8 @@ git tag.
 
 ### Added
 
+- A Power BI report of the 15 controls and the issue log (2026-12-23). `power_bi/` holds its
+  picture, its formulas and its data.
 - `control_tests.py` and `control_pack.py` (2026-12-23): 15 controls taken from OSFI Guideline
   E-23 and from Canadian consumer and human rights rules. The final model passed 8 of them.
   After the fixes it passes 13. The tests, causes and fixes are in an Excel workbook and slides.

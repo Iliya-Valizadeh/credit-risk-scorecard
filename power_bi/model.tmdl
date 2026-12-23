@@ -1,0 +1,55 @@
+createOrReplace
+
+	ref table ControlsTable
+
+		measure 'Passed before' = CALCULATE(SUM(ControlsTable[Passed]), ControlsTable[Round] = "Before fixes")
+			formatString: 0
+
+		measure 'Passed after' = CALCULATE(SUM(ControlsTable[Passed]), ControlsTable[Round] = "After fixes")
+			formatString: 0
+
+		measure Before = CALCULATE(SELECTEDVALUE(ControlsTable[Result]), ControlsTable[Round] = "Before fixes")
+
+		measure 'Before colour' = SWITCH(CALCULATE(SELECTEDVALUE(ControlsTable[Result]), ControlsTable[Round] = "Before fixes"), "Pass", "#1B7F5C", "Fail", "#C8452D", "#8A94A3")
+
+		measure After = CALCULATE(SELECTEDVALUE(ControlsTable[Result]), ControlsTable[Round] = "After fixes")
+
+		measure 'After colour' = SWITCH(CALCULATE(SELECTEDVALUE(ControlsTable[Result]), ControlsTable[Round] = "After fixes"), "Pass", "#1B7F5C", "Fail", "#C8452D", "#8A94A3")
+
+		column Round
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Round
+			sortByColumn: 'Round order'
+
+	ref table IssuesTable
+
+		measure 'Issues found' = COUNTROWS(IssuesTable)
+			formatString: 0
+
+		measure 'Issues closed' = CALCULATE(COUNTROWS(IssuesTable), IssuesTable[Status] = "Closed")
+			formatString: 0
+
+		measure 'Status colour' = IF(SELECTEDVALUE(IssuesTable[Status]) = "Closed", "#1B7F5C", "#C8452D")
+
+		column Severity
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Severity
+			sortByColumn: 'Severity order'
+
+	ref table DefaultsTable
+
+		measure 'Predicted defaults' = SUM(DefaultsTable[Predicted])
+			formatString: #,0
+
+		measure 'Actual defaults' = SUM(DefaultsTable[Actual])
+			formatString: #,0
+
+		measure 'Actual share of predicted' = DIVIDE(SUM(DefaultsTable[Actual]), SUM(DefaultsTable[Predicted]))
+			formatString: 0%
+
+	relationship ControlsToIssues
+		crossFilteringBehavior: bothDirections
+		fromColumn: ControlsTable.ID
+		toColumn: IssuesTable.ID
