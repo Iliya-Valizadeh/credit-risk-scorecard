@@ -10,7 +10,7 @@ DOCS := README.md CLAIMS.md CHANGELOG.md $(wildcard MODEL_CARD.md DATASHEET.md) 
 	docs/eval_plan.md docs/whats_weak.md docs/model_card.md docs/glossary.md docs/ml_test_score.md \
 	docs/results_in_full.md docs/tutorial.md docs/reference.md docs/explanation.md docs/how-to docs/decisions
 
-.PHONY: setup lint test eval eval-extra eval-history eval-v2 score-v2 feature-search score-full eval-torch demo check-docs all
+.PHONY: setup lint test eval eval-extra eval-history eval-v2 score-v2 feature-search score-full pack eval-torch demo check-docs all
 
 setup:
 	uv sync
@@ -79,6 +79,10 @@ feature-search:
 # The full-history model. Follow cloud/README.md first. Scores the test part once.
 score-full:
 	$(RUN) python -m $(PKG).full_history score
+
+# The Excel workbook and slides from the saved control tests. Needs no data.
+pack:
+	$(RUN) python -m $(PKG).control_pack
 
 eval-torch:
 	@if [ ! -f "$(DATA)" ]; then \

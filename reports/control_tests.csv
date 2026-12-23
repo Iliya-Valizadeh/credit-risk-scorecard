@@ -14,3 +14,18 @@ first,R3,Reasons,Declined people with a reason built from a protected ground,167
 first,G1,Governance,Hours between saving the choice and scoring the test,1.598,hours,0,Pass,"OSFI E-23, principle 3.4"
 first,G2,Governance,Blank lines in the model record,2.0,lines,0,Fail,"OSFI E-23, appendix 1"
 first,S1,Monitoring,Later time periods the model was tested on,,periods,1,Can't test,"OSFI E-23, principle 3.6"
+second,D1,Data,Applicants with no score or more than one,0.0,people,0,Pass,"OSFI E-23, principle 3.2"
+second,D2,Data,"Fake job lengths (365,243 days) left in the data",0.0,people,0,Pass,"OSFI E-23, principle 3.2"
+second,M1,Model,Ranks risk at least as well as the floor (ROC-AUC),0.799,,0.762,Pass,"OSFI E-23, principle 3.6"
+second,M2,Model,Gap between predicted and real default rate,0.037,points,1,Pass,"OSFI E-23, principle 3.3"
+second,M3,Model,Largest such gap in any tenth of applicants,0.77,points,1,Pass,"OSFI E-23, principle 3.3"
+second,M4,Model,Largest such gap for any gender or age group,0.91,points,1,Pass,"OSFI E-23, principle 3.3"
+second,F1,Fairness,"Inputs that hold age, gender, marital or family status",0.0,inputs,0,Pass,"Canadian Human Rights Act, protected grounds"
+second,F2,Fairness,Lowest approval rate of any gender against the highest,94.444,%,80,Pass,Common 80% line
+second,F3,Fairness,Lowest approval rate of any age group against the highest,80.599,%,80,Pass,Common 80% line
+second,R1,Reasons,Declined people with no reason,0.0,people,0,Pass,"FCAC, information must be clear, simple and not misleading"
+second,R2,Reasons,Declined people with a reason in computer code,0.0,people,0,Pass,"FCAC, information must be clear, simple and not misleading"
+second,R3,Reasons,Declined people with a reason built from a protected ground,0.0,people,0,Pass,"Canadian Human Rights Act, protected grounds"
+second,G1,Governance,Hours between saving the choice and scoring the test,0.29,hours,0,Pass,"OSFI E-23, principle 3.4"
+second,G2,Governance,Blank lines in the model record,2.0,lines,0,Fail,"OSFI E-23, appendix 1"
+second,S1,Monitoring,Later time periods the model was tested on,,periods,1,Can't test,"OSFI E-23, principle 3.6"

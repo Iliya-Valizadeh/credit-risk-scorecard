@@ -43,9 +43,9 @@ ISSUES = {
     "F3": Issue(
         "Young applicants were approved far less often",
         "High",
-        "Young people miss payments more often in this data, and the inputs that hold age "
-        "made the gap wider.",
-        "Used the new model and lowered the decline rate only as far as the rule needed.",
+        "Young people miss payments more often in this data. Other inputs still follow age, so "
+        "the gap stayed after age was taken out.",
+        "Lowered the decline rate to the first one that passes.",
     ),
     "R3": Issue(
         "Some people were declined for their age or family status",
@@ -126,12 +126,43 @@ def new_failures(tests: dict[str, Any]) -> list[str]:
     return [b["id"] for a, b in pairs if a["result"] == "Pass" and b["result"] != "Pass"]
 
 
+def counts(tests: dict[str, Any]) -> dict[str, int]:
+    """The numbers the README quotes."""
+
+    def number(round_: str, result: str) -> int:
+        return sum(row["result"] == result for row in tests[round_])
+
+    return {
+        "controls": len(CONTROLS),
+        "passed_before": number("first", "Pass"),
+        "failed_before": number("first", "Fail"),
+        "fixed": sum(row["Status"] == "Closed" for row in issue_log(tests)),
+        "passed_after": number("second", "Pass"),
+    }
+
+
 def approvals(fix: dict[str, Any]) -> list[tuple[str, float, float]]:
     """Age group, share approved before and share approved after the fixes."""
     rules = fix["rules"]
     after = rules.get(f"{FIXED}_fewer_declines", rules[FIXED])
     pairs = zip(rules["before"]["by_age"], after["by_age"], strict=True)
     return [(a["group"], a["approval_rate"], b["approval_rate"]) for a, b in pairs]
+
+
+def gap_steps(fix: dict[str, Any]) -> list[tuple[str, float]]:
+    """How the lowest approval ratio moved: as published, without the inputs, fewer declines."""
+    rules = fix["rules"]
+    steps = [("Before", rules["before"]), ("Age and family status taken out", rules[FIXED])]
+    last = rules.get(f"{FIXED}_fewer_declines")
+    if last is not None:
+        steps.append((f"And {last['rate']:.0%} declined, not {rules['before']['rate']:.0%}", last))
+    return [(name, rule["lowest_ratio"]) for name, rule in steps]
+
+
+def gap_title(steps: list[tuple[str, float]]) -> str:
+    if steps[1][1] < 0.8 <= steps[-1][1]:
+        return "Taking age out did not close the gap. Declining fewer people did"
+    return f"The lowest approval ratio goes from {steps[0][1]:.0%} to {steps[-1][1]:.0%}"
 
 
 def build_workbook(
@@ -168,7 +199,7 @@ def build_workbook(
     sheet["A1"].font = Font(bold=True, size=14)
     sheet["A2"] = "Change a limit in column D and the results update."
     header(sheet, 7, {"Control": 9, "Area": 12, "Question": 52, "Limit": 9, "Pass if": 10,
-                      "Before": 11, "Result before": 12, "After": 11, "Result after": 12,
+                      "Before": 11, "Result before": 15, "After": 11, "Result after": 15,
                       "Unit": 9, "Source": 48})  # fmt: skip
     for r, (c, a, b) in enumerate(
         zip(CONTROLS, tests["first"], tests["second"], strict=True), start=8
@@ -220,8 +251,12 @@ def build_workbook(
     bars.set_categories(Reference(ages, min_col=1, min_row=2, max_row=last))
     for series, shade in zip(bars.series, (GREY, BLUE), strict=True):
         series.graphicalProperties.solidFill = shade
-    bars.y_axis.scaling.min, bars.y_axis.number_format = 0, "0%"
+    bars.y_axis.scaling.min, bars.y_axis.scaling.max = 0, 1
+    bars.y_axis.number_format = "0%"
     bars.x_axis.delete = bars.y_axis.delete = False
+    assert bars.title is not None and bars.legend is not None
+    bars.title.overlay = bars.legend.overlay = False
+    bars.legend.position = "b"
     ages.add_chart(bars, f"A{last + 3}")
 
     page = book.create_sheet("Model record")
@@ -234,15 +269,14 @@ def build_workbook(
 
 
 def cost_line(fix: dict[str, Any]) -> str:
-    """What the fix costs, in one sentence for people who approve budgets."""
+    """What the fix costs, in plain words for people who approve budgets."""
     rules, auc = fix["rules"], fix["roc_auc"]
     after = rules.get(f"{FIXED}_fewer_declines", rules[FIXED])
     before = rules["before"]
     return (
-        f"Cost: {after['bad_rate_among_approved']:.2%} of approved loans go bad instead of "
-        f"{before['bad_rate_among_approved']:.2%}. Ranking (ROC-AUC) moves from "
-        f"{auc['before']:.3f} to {auc[FIXED]:.3f}. Declines go from {before['declined']:.0%} "
-        f"to {after['declined']:.0%}."
+        f"The cost: {after['bad_rate_among_approved']:.2%} of approved loans go bad instead of "
+        f"{before['bad_rate_among_approved']:.2%}. The model itself ranks almost as well "
+        f"(ROC-AUC {auc[FIXED]:.3f}, was {auc['before']:.3f})."
     )
 
 
@@ -251,7 +285,7 @@ def build_deck(tests: dict[str, Any], fix: dict[str, Any], path: Path) -> None:
     from pptx import Presentation
     from pptx.chart.data import CategoryChartData
     from pptx.dml.color import RGBColor
-    from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION
+    from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
     from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
     from pptx.util import Inches, Pt
 
@@ -296,7 +330,7 @@ def build_deck(tests: dict[str, Any], fix: dict[str, Any], path: Path) -> None:
 
     page = slide(
         f"{passed[1]} of {len(CONTROLS)} controls pass now, up from {passed[0]}",
-        "The limits were written down before the new model was trained. The model has never been "
+        "The limits were saved in git before the new model gave a result. It has never been "
         "used for real loans.",
     )
     body = [["What was wrong", "Before", "After", "Limit", "Status"]]
@@ -310,40 +344,41 @@ def build_deck(tests: dict[str, Any], fix: dict[str, Any], path: Path) -> None:
         )
 
     page = slide(
-        "Most of the problems had one cause: age and family status got into the model",
+        f"{len(closed)} problems are fixed and tested again",
         "Full list with owners and dates in control_pack.xlsx.",
     )
     body = [["Problem", "Why it happened", "What I did"]]
     body += [[r["Issue"], r["Root cause"], r["Fix"]] for r in closed]
     table(page, body, [3.3, 4.6, 4.2], 14)
 
-    groups = approvals(fix)
-    page = slide(
-        f"Approval for people in their twenties goes from {groups[0][1]:.0%} to {groups[0][2]:.0%}",
-        cost_line(fix),
-    )
+    steps = gap_steps(fix)
+    page = slide(gap_title(steps), cost_line(fix))
     data = CategoryChartData()
-    data.categories = [g for g, _, _ in groups]
-    data.add_series("Before", [b for _, b, _ in groups])
-    data.add_series("After", [a for _, _, a in groups])
+    data.categories = [name for name, _ in steps]
+    data.add_series("Approval of the lowest age group against the best", [v for _, v in steps])
     chart = page.shapes.add_chart(
-        XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.6), Inches(1.4), Inches(12.1), Inches(5.1), data
+        XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.6), Inches(1.9), Inches(12.1), Inches(4.6), data
     ).chart
-    chart.has_title = False
-    chart.has_legend, chart.legend.include_in_layout = True, False
-    chart.legend.position, chart.legend.font.size = XL_LEGEND_POSITION.TOP, Pt(14)
+    chart.has_title = chart.has_legend = False
     chart.category_axis.tick_labels.font.size = Pt(16)
     chart.value_axis.visible = chart.value_axis.has_major_gridlines = False
-    chart.value_axis.minimum_scale = 0
+    chart.value_axis.minimum_scale, chart.value_axis.maximum_scale = 0, 1
     plot = chart.plots[0]
-    plot.gap_width, plot.overlap = 60, -5
-    for series, shade in zip(plot.series, (GREY, BLUE), strict=True):
-        series.format.fill.solid()
-        series.format.fill.fore_color.rgb = RGBColor.from_string(shade)
+    plot.gap_width = 80
+    for i, (_, value) in enumerate(steps):
+        fill = plot.series[0].points[i].format.fill
+        fill.solid()
+        fill.fore_color.rgb = RGBColor.from_string(BLUE if value >= 0.8 else GREY)
     plot.has_data_labels = True
     labels = plot.data_labels
-    labels.font.size, labels.position = Pt(14), XL_LABEL_POSITION.OUTSIDE_END
-    labels.number_format, labels.number_format_is_linked = "0%", False
+    labels.font.size, labels.position = Pt(18), XL_LABEL_POSITION.OUTSIDE_END
+    labels.number_format, labels.number_format_is_linked = "0.0%", False
+    box = page.shapes.add_textbox(Inches(0.6), Inches(1.3), Inches(12.1), Inches(0.5))
+    box.text_frame.text = (
+        "Approval of people aged 20 to 29 against the best age group. 80% passes. All three bars "
+        "are the single LightGBM."
+    )
+    box.text_frame.paragraphs[0].runs[0].font.size = Pt(16)
 
     page = slide(
         f"{len(still)} issues stay open, so the model must stay out of real use",
@@ -366,6 +401,8 @@ def main(reports: Path = REPORTS) -> None:
         print(f"these passed before and don't now: {', '.join(worse)}")
     build_workbook(tests, fix, record, reports / "control_pack.xlsx")
     build_deck(tests, fix, reports / "control_pack.pptx")
+    summary = json.dumps(counts(tests), indent=1) + "\n"
+    (reports / "control_summary.json").write_text(summary, encoding="utf-8", newline="\n")
     for row in issue_log(tests):
         print(f"{row['Status']:<7}{row['Severity']:<7}{row['Issue']}: {row['Before']} to "
               f"{row['After']}")  # fmt: skip

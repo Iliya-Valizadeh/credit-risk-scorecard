@@ -80,7 +80,8 @@ exercise.
 
 - The split is random, not by time, so no out-of-time result exists (weakness 1, 23).
 - The model leans on the outside credit scores [rank 28 in `whats_weak.md`].
-- Age is a direct input, and the youngest band falls below the 0.8 line (weakness 31).
+- Age is a direct input, and the youngest band falls below the 0.8 line (weakness 31). The
+  newest model in the README was trained again without age, marital and family status.
 - The champion trails the blend by 0.0018 of ROC-AUC and has a worse ECE than the blend
   and the scorecard [LC6, LC7, LC13] (weakness 30).
 - The scorecard sees no history, so its gap to the champion mixes the model class and the

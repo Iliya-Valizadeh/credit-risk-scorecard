@@ -15,4 +15,8 @@ Kaggle notebooks.
 5. `make score-full` checks that the scores belong to these people and that the saved model
    gives the same scores here. Only then does it read the test outcomes, once.
 
+Two later checks use the same machine. `python cloud/send.py refit --models lgbm --without-age
+--without-family` trains the model again without those inputs. `python cloud/send.py reasons`
+gives back the reasons for each declined person.
+
 See [ADR 0007](../docs/decisions/0007-check-features-fast-and-train-elsewhere.md) for why.

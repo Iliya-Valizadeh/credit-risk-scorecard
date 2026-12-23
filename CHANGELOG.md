@@ -8,6 +8,13 @@ git tag.
 
 ### Added
 
+- `control_tests.py` and `control_pack.py` (2026-12-23): 15 controls taken from OSFI Guideline
+  E-23 and from Canadian consumer and human rights rules. The final model passed 8 of them.
+  After the fixes it passes 13. The tests, causes and fixes are in an Excel workbook and slides.
+- `age_fix.py` (2026-12-23): the locked LightGBM trained again without the inputs that hold age,
+  marital or family status. The gap for young applicants closed only when fewer people were
+  declined. The rule was committed before either new model gave a result.
+- Plain words for every decline reason the model gives. The program now stops if one has none.
 - `rate_leak.py` (2026-12-22): the locked LightGBM trained again without the 17 columns that
   show the current loan's rate, payment or length. Test [ROC-AUC](docs/glossary.md#roc-auc)
   goes from 0.802 to 0.799. The README chart now shows the [calibration](docs/glossary.md#calibration)

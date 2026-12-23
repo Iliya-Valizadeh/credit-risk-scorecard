@@ -75,5 +75,82 @@
    "value": null,
    "result": "Can't test"
   }
+ ],
+ "second": [
+  {
+   "id": "D1",
+   "value": 0.0,
+   "result": "Pass"
+  },
+  {
+   "id": "D2",
+   "value": 0.0,
+   "result": "Pass"
+  },
+  {
+   "id": "M1",
+   "value": 0.7989610085697694,
+   "result": "Pass"
+  },
+  {
+   "id": "M2",
+   "value": 0.03742868199843874,
+   "result": "Pass"
+  },
+  {
+   "id": "M3",
+   "value": 0.7697340187616725,
+   "result": "Pass"
+  },
+  {
+   "id": "M4",
+   "value": 0.9102030504879371,
+   "result": "Pass"
+  },
+  {
+   "id": "F1",
+   "value": 0.0,
+   "result": "Pass"
+  },
+  {
+   "id": "F2",
+   "value": 94.44367459191355,
+   "result": "Pass"
+  },
+  {
+   "id": "F3",
+   "value": 80.59942587616077,
+   "result": "Pass"
+  },
+  {
+   "id": "R1",
+   "value": 0.0,
+   "result": "Pass"
+  },
+  {
+   "id": "R2",
+   "value": 0.0,
+   "result": "Pass"
+  },
+  {
+   "id": "R3",
+   "value": 0.0,
+   "result": "Pass"
+  },
+  {
+   "id": "G1",
+   "value": 0.2897222222222222,
+   "result": "Pass"
+  },
+  {
+   "id": "G2",
+   "value": 2.0,
+   "result": "Fail"
+  },
+  {
+   "id": "S1",
+   "value": null,
+   "result": "Can't test"
+  }
  ]
 }

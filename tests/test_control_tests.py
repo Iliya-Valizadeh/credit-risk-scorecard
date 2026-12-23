@@ -105,6 +105,7 @@ def workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     given.to_csv(reports / "reason_codes_full.csv", index=False)
     ages = [{"group": g, "approval_rate": r} for g, r in (("20-29", 0.7), ("60+", 0.9))]
     rule = {"rate": 0.2, "declined": 0.2, "bad_rate_among_approved": 0.04, "by_age": ages}
+    rule |= {"lowest_ratio": 0.7}
     files = {
         "full_protocol": {
             "features": {"selected_features": COLUMNS},
@@ -116,7 +117,11 @@ def workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
             "rule_saved_at": "2026-12-23T01:00:00+00:00",
             "scored_at": "2026-12-23T02:00:00+00:00",
             "roc_auc": {"before": 0.8, P.FIXED: 0.79},
-            "rules": {"before": rule, P.FIXED: rule, f"{P.FIXED}_fewer_declines": rule},
+            "rules": {
+                "before": rule,
+                P.FIXED: rule,
+                f"{P.FIXED}_fewer_declines": {**rule, "rate": 0.1, "lowest_ratio": 0.81},
+            },
         },
     }
     for name, body in files.items():
@@ -158,13 +163,16 @@ def test_both_rounds_and_the_pack(workspace: Path, monkeypatch: pytest.MonkeyPat
         (r["Severity"] for r in log), key=lambda s: P.ORDER[s]
     )
     assert {r["Control"] for r in log if r["Status"] == "Open"} >= {"G2", "S1"}
+    summary = json.loads((workspace / "control_summary.json").read_text(encoding="utf-8"))
+    assert summary["controls"] == len(C.CONTROLS) and summary["failed_before"] == 6
     book = load_workbook(workspace / "control_pack.xlsx")
     assert book.sheetnames == ["Tests", "Issues", "Approval by age", "Model record"]
     assert str(book["Tests"]["G8"].value).startswith("=IF(")
     assert len(book["Approval by age"]._charts[0].series) == 2
     deck = Presentation(str(workspace / "control_pack.pptx"))
     titles = [s.shapes.title.text for s in deck.slides if s.shapes.title is not None]
-    assert len(titles) == 4 and "70% to 70%" in titles[2]
+    assert len(titles) == 4 and titles[2].startswith("Taking age out did not close the gap")
+    assert P.gap_title([("a", 0.7), ("b", 0.85)]).endswith("from 70% to 85%")
 
 
 def test_main_asks_which_round(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

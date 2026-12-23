@@ -113,6 +113,9 @@ discrimination under the Canadian Human Rights Act; whether a lender could use i
 is a legal question this project does not answer. Before any real use, both would need
 a fairness and legal review.
 
+The newest model in the README no longer uses age, marital or family status. This card
+describes the older one.
+
 ## Caveats and recommendations
 
 - There is no out-of-time test, so performance on later applicants is unknown.
