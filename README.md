@@ -183,6 +183,7 @@ The full ranked list has 38 items and is in [docs/whats_weak.md](docs/whats_weak
 | `Makefile` | One command for each step: setup, lint, test, eval, demo |
 | `models/` | Trained pipeline (`pipeline.joblib`), not committed; `make eval` rebuilds it |
 | `notebooks/` | Exploration notebooks (not used to make the reported numbers) |
+| `power_bi/` | The data behind the Power BI report and the script that builds it |
 | `reports/` | Generated results, including metrics.json |
 | `sql/` | A small example query; the feature SQL is in `features_full.py` |
 | `src/` | The package code |
