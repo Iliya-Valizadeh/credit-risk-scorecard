@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 
 from credit_risk_scorecard import reason_codes as RC
 
@@ -67,3 +68,19 @@ def test_scorecard_reasons_rank_by_points_lost() -> None:
     assert out[0][0][0] == "B" and "not on file" in out[0][0][1] and "lost 5.0" in out[0][0][1]
     assert out[0][1][1].startswith("C: not on file")
     assert len(out[0]) == 2 and out[1] == []
+
+
+def test_refresh_labels_swaps_only_the_code_words() -> None:
+    frame = pd.DataFrame(
+        {
+            "SK_ID_CURR": [1, 2],
+            "feature_1": ["loan_prev_mean", ""],
+            "reason_1": ["Loan prev mean is higher than for the typical applicant", ""],
+            "feature_2": ["AMT_CREDIT", "BF_UNKNOWN"],
+            "reason_2": ["Loan amount is higher", "Bf unknown is lower"],
+        }
+    )
+    out = RC.refresh_labels(frame)
+    assert out.loc[0, "reason_1"].startswith("Average risk of the applicant's earlier loans")
+    assert out["reason_2"].tolist() == ["Loan amount is higher", "Bf unknown is lower"]
+    assert RC.has_label("cat__OCCUPATION_TYPE_Laborers") and not RC.has_label("BF_UNKNOWN")

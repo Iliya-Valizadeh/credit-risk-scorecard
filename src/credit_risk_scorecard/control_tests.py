@@ -229,8 +229,7 @@ def second_round() -> dict[str, float | None]:
     score = A.load(A.SCORES[name], ids)
     level = IsotonicRegression(out_of_bounds="clip").fit(score["cal"], cal["y"])
     people["score"], people["pd"] = score["test"], level.predict(score["test"])
-    rule = fix["rules"].get(f"{name}_fewer_declines", fix["rules"][name])
-    cutoff = float(np.quantile(score["cal"], 1 - rule["rate"]))
+    cutoff = float(np.quantile(score["cal"], 1 - A.rate_used(fix, name)))
     reasons = pd.read_csv(DATA_DIR / "features" / "no_age_family_reasons.csv")
     declined = people.loc[people["score"] >= cutoff, "id"]
     given = reasons.set_index("SK_ID_CURR").reindex(declined)
@@ -246,13 +245,16 @@ def second_round() -> dict[str, float | None]:
     )
 
 
-def save(name: str, values: dict[str, float | None], path: Path = RESULT) -> list[dict[str, Any]]:
+def save(
+    name: str, values: dict[str, float | None], path: Path | None = None
+) -> list[dict[str, Any]]:
     """Write one round next to the other, plus a flat table for a dashboard tool."""
+    path = path or RESULT
     data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     data[name] = table(values)
-    path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")
     with path.with_suffix(".csv").open("w", encoding="utf-8", newline="") as handle:
-        out = csv.writer(handle)
+        out = csv.writer(handle, lineterminator="\n")
         out.writerow(["round", "id", "area", "question", "value", "unit", "limit", "result",
                       "source"])  # fmt: skip
         for round_, rows in data.items():

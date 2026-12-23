@@ -28,6 +28,7 @@ model too, not the blend. It runs on Kaggle:
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -37,9 +38,11 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from . import evaluate as E
+from . import reason_codes as R
 from .bank_report import FOUR_FIFTHS, adverse_impact
 from .config import DATA_DIR, ROOT
 from .fairness import age_band
+from .lean_v2 import reason_codes_for
 
 OPEN_AGE_COLUMNS = (
     "num__DAYS_BIRTH",
@@ -71,6 +74,7 @@ FAMILY_ANSWERS = ("NAME_FAMILY_STATUS", "NAME_TYPE_SUITE")  # the second names w
 START_RATE = 0.20
 STEP = 0.01
 N_BOOT = 1000
+RULE_SAVED_AT = "2026-12-23T20:15:46+00:00"  # commit 19293ff, before either model was trained
 SCORES = {
     "before": "full_refit_scores.npz",
     "without_age": "no_age_scores.npz",
@@ -177,6 +181,30 @@ def load(name: str, ids: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
     return out
 
 
+def rate_used(out: dict[str, Any], name: str) -> float:
+    """The decline rate the rule settled on for one model."""
+    rules = out["rules"]
+    return float(rules.get(f"{name}_fewer_declines", rules[name])["rate"])
+
+
+def explain(
+    booster: Any,
+    X: np.ndarray,
+    ids: np.ndarray,
+    score: np.ndarray,
+    cutoff: float,
+    columns: list[str],
+    medians: np.ndarray,
+) -> pd.DataFrame:
+    """Three plain reasons for everyone declined. Stops if a reason has no plain words."""
+    out = reason_codes_for(booster, X, ids, score, score >= cutoff, columns, medians)
+    given = {f for i in (1, 2, 3) for f in out[f"feature_{i}"] if f}
+    silent = sorted(f for f in given if not R.has_label(f))
+    if silent:
+        raise ValueError(f"write plain words in reason_codes.py for: {', '.join(silent)}")
+    return out
+
+
 def main() -> None:
     folder = DATA_DIR / "features"
     raw = (DATA_DIR / "application_train.csv").as_posix()
@@ -194,6 +222,8 @@ def main() -> None:
     protocol = json.loads((ROOT / "reports" / "full_protocol.json").read_text(encoding="utf-8"))
     columns = protocol["features"]["selected_features"]
     out = {
+        "rule_saved_at": RULE_SAVED_AT,
+        "scored_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "columns_removed": {
             "open_age": len(OPEN_AGE_COLUMNS),
             "hidden_age": len(HIDDEN_AGE_COLUMNS),
@@ -205,7 +235,7 @@ def main() -> None:
 
 
 def write(out: dict[str, Any], path: Path) -> None:
-    path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
     for name, rule in out["rules"].items():
         print(
             f"{name:<38} declines {rule['declined']:.1%}, lowest ratio {rule['lowest_ratio']:.3f} "
