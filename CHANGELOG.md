@@ -8,6 +8,9 @@ git tag.
 
 ### Added
 
+- A [risk assessment](docs/risk_assessment.md) of the final model and a
+  [model policy](docs/model_policy.md) (2026-12-23). Six of the eight risks came down with the
+  checks in place and two stay high.
 - A Power BI report of the 15 controls and the issue log (2026-12-23). `power_bi/` holds its
   picture, its formulas and its data.
 - `control_tests.py` and `control_pack.py` (2026-12-23): 15 controls taken from OSFI Guideline

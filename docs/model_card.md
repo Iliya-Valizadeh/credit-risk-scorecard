@@ -21,8 +21,7 @@ exercise.
   Home Credit's, and the target is "had payment difficulties", not a formal default.
 - Owner: Iliya Valizadeh. There is no second validator, which is the largest gap
   against E-23's expectation of independent review.
-- Risk tier: Not assigned. A lender would set it from the size of the portfolio the
-  model decides.
+- Risk tier: High. The [risk assessment](risk_assessment.md) of the final model has the reasons.
 
 ## 2. Data
 

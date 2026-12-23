@@ -93,7 +93,8 @@ age. Declining 12% of applicants and not 20% did. That has a cost: 5.17% of the 
 go bad, and it was 4.11%.
 
 Two controls stay open. Nobody independent has reviewed the model, and the data has no dates to
-test it on later applicants. Every test, cause and fix is in an
+test it on later applicants. The [risk assessment](docs/risk_assessment.md) says what that leaves,
+and the [model policy](docs/model_policy.md) says who may change the model and when to stop using it. Every test, cause and fix is in an
 [Excel workbook](reports/control_pack.xlsx), in [four slides](reports/control_pack.pptx) and in
 a Power BI report. Picking an area or a severity filters the tests and the issues together.
 
@@ -172,6 +173,8 @@ The full ranked list has 38 items and is in [docs/whats_weak.md](docs/whats_weak
 - Explanation: [docs/explanation.md](docs/explanation.md), the reasoning behind the
   pipeline's design.
 - Model card, by the headings of OSFI Guideline E-23: [docs/model_card.md](docs/model_card.md).
+- Risk assessment and policy: [docs/risk_assessment.md](docs/risk_assessment.md) and
+  [docs/model_policy.md](docs/model_policy.md).
 - Glossary: [docs/glossary.md](docs/glossary.md), one plain sentence per technical
   term used across these docs.
 
